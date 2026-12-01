@@ -9,7 +9,7 @@ const config = [
       "@next/next/no-img-element": "off",
     },
   },
-  { ignores: [".next/**", "mockups/**", "public/**"] },
+  { ignores: [".next/**", "mockups/**", "public/**", ".claude/**"] },
 ];
 
 export default config;

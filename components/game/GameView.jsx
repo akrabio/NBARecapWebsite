@@ -80,12 +80,14 @@ function PagerLink({ game, label, align }) {
   );
 }
 
-export default function GameView({ game, media, siblings }) {
+// initialTab: "recap" or "box" (from ?tab=box, e.g. the player page's back
+// link). Never "replay", so a direct link can't open on a running replay.
+export default function GameView({ game, media, siblings, initialTab }) {
   const router = useRouter();
   const recap = useMemo(() => parseRecap(game.content), [game.content]);
   // The series tag below already says "playoffs"
   const tags = getTags(game, { omit: recap.series ? ["playoffs"] : [] });
-  const [tab, setTab] = useState("recap");
+  const [tab, setTab] = useState(initialTab === "box" ? "box" : "recap");
   // Game id whose replay view has been opened; kept mounted (hidden) after.
   const [replayOpenedFor, setReplayOpenedFor] = useState(null);
   // (Game changed while the replay tab is open: adopt it, so it stays mounted.)

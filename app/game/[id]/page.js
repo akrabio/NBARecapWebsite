@@ -29,13 +29,19 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default async function GamePage({ params }) {
+// Only the recap and stats tabs can be opened from the URL; never the
+// replay, which keeps direct replay opens spoiler-free.
+const URL_TABS = new Set(["recap", "box"]);
+
+export default async function GamePage({ params, searchParams }) {
   const { id } = await params;
+  const { tab } = await searchParams;
+  const initialTab = URL_TABS.has(tab) ? tab : undefined;
   const game = await getGameById(id);
   if (!game) notFound();
 
   // Legacy ESPN-id links resolve to the canonical Mongo id URL.
-  if (game.id !== id) redirect(`/game/${game.id}`);
+  if (game.id !== id) redirect(`/game/${game.id}${initialTab ? `?tab=${initialTab}` : ""}`);
 
   // The day's list: beside the recap on desktop, and the order for
   // "previous / next game" on phones.
@@ -64,7 +70,7 @@ export default async function GamePage({ params }) {
             selectedId={game.id}
             className="hidden lg:block"
           />
-          <GameView key={game.id} game={game} media={media} siblings={toSiblings(data.ordered)} />
+          <GameView key={game.id} game={game} media={media} siblings={toSiblings(data.ordered)} initialTab={initialTab} />
         </div>
       </TeamPickerProvider>
     </NavigationProvider>
