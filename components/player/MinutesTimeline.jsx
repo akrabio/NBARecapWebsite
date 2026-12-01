@@ -57,22 +57,37 @@ function StintBar({ stints, nPeriods }) {
   );
 }
 
+function SubHeading({ children }) {
+  return <h3 className="text-[13px] font-bold text-subtle">{children}</h3>;
+}
+
+// One bar per period: its height is the team's points, and the player's points
+// fill it from the bottom in the team color, so his share reads at a glance.
 function PeriodBars({ periods, color, playerName, teamName }) {
-  const max = Math.max(1, ...periods.map((p) => p.teamPts ?? 0), ...periods.map((p) => p.pts ?? 0));
+  const max = Math.max(1, ...periods.map((p) => Math.max(p.teamPts ?? 0, p.pts ?? 0)));
   const swatch = "inline-block size-3 rounded-[3px]";
+  const BAR_PX = 80;
   return (
     <>
-      <div className="mt-[18px] grid gap-2" style={{ gridTemplateColumns: `repeat(${periods.length}, minmax(0, 1fr))` }}>
+      <div className="mt-3 grid gap-2" style={{ gridTemplateColumns: `repeat(${periods.length}, minmax(0, 1fr))` }}>
         {periods.map((p) => {
           const label = p.label || periodLabel(p.period);
+          const pts = p.pts ?? 0;
+          const team = Math.max(p.teamPts ?? 0, pts);
+          const teamH = (team / max) * BAR_PX;
+          const playerH = team > 0 ? (pts / team) * teamH : 0;
           return (
             <div key={p.period} className="grid justify-items-center gap-1">
-              <div className="flex h-20 w-full items-end justify-center gap-1" aria-hidden="true">
-                <i className="w-4 rounded-t-[5px] rounded-b-[2px]" style={{ height: `${((p.pts ?? 0) / max) * 76 + 3}px`, background: color }} />
-                <i className="w-4 rounded-t-[5px] rounded-b-[2px] bg-faint/35" style={{ height: `${((p.teamPts ?? 0) / max) * 76}px` }} />
+              <div className="flex w-full items-end justify-center" style={{ height: BAR_PX }} aria-hidden="true">
+                <div
+                  className="relative w-7 overflow-hidden rounded-t-[6px] rounded-b-[2px] bg-faint/30"
+                  style={{ height: Math.max(teamH, 3) }}
+                >
+                  <i className="absolute inset-x-0 bottom-0" style={{ height: playerH, background: color }} />
+                </div>
               </div>
-              <b className="tabular-nums" aria-label={`${label}: ${p.pts ?? 0} מתוך ${p.teamPts ?? "—"} נקודות הקבוצה`}>
-                {p.pts ?? 0}
+              <b className="tabular-nums" aria-label={`${label}: ${pts} מתוך ${p.teamPts ?? "—"} נקודות הקבוצה`}>
+                {pts}
                 <span className="font-medium text-faint">/{p.teamPts ?? "—"}</span>
               </b>
               <small className="text-[11.5px] text-faint">{periods.length > REG_PERIODS + 1 && p.period > REG_PERIODS ? shortPeriod(p.period) : label}</small>
@@ -82,7 +97,7 @@ function PeriodBars({ periods, color, playerName, teamName }) {
       </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-subtle">
         <span className="inline-flex items-center gap-1.5"><i className={swatch} style={{ background: color }} />{playerName || "השחקן"}</span>
-        <span className="inline-flex items-center gap-1.5"><i className={`${swatch} bg-faint/35`} />{teamName || "הקבוצה"}</span>
+        <span className="inline-flex items-center gap-1.5"><i className={`${swatch} bg-faint/30`} />{`שאר ${teamName || "הקבוצה"}`}</span>
       </div>
     </>
   );
@@ -102,8 +117,18 @@ export default function MinutesTimeline({ stints, periods = [], teamColor, playe
 
   return (
     <div>
-      {stints?.length ? <StintBar stints={stints} nPeriods={nPeriods} /> : null}
-      {list.length > 0 && <PeriodBars periods={list} color={color} playerName={playerName} teamName={teamName} />}
+      {stints?.length ? (
+        <div className="mb-5">
+          <SubHeading>על המגרש</SubHeading>
+          <StintBar stints={stints} nPeriods={nPeriods} />
+        </div>
+      ) : null}
+      {list.length > 0 && (
+        <div>
+          <SubHeading>נקודות לפי רבע</SubHeading>
+          <PeriodBars periods={list} color={color} playerName={playerName} teamName={teamName} />
+        </div>
+      )}
     </div>
   );
 }

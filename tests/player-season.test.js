@@ -10,7 +10,7 @@ const GAME_DATE = "2025-11-12T00:30Z";
 describe("computeSeasonAverages (real game-log fixture)", () => {
   it("averages regular-season games before the date, excluding the current game", () => {
     expect(computeSeasonAverages(GAMELOG, { type: 2, before: GAME_ID, date: GAME_DATE })).toEqual({
-      gp: 10, pts: 21, reb: 6.3, ast: 4, min: 33.2, fgPct: 51, tpPct: 31.7, ftPct: 90.2, fullRegularSeason: false,
+      gp: 10, pts: 21, reb: 6.3, ast: 4, stl: 0.8, blk: 0.6, to: 2.7, pf: 3, min: 33.2, fgPct: 51, tpPct: 31.7, ftPct: 90.2, fullRegularSeason: false,
     });
   });
 
@@ -28,7 +28,7 @@ describe("computeSeasonAverages (real game-log fixture)", () => {
   it("uses the full regular season for a playoff game, skipping All-Star games and postseason/preseason", () => {
     // Matches ESPN's own regular-season averages row (77 GP; 79 listed incl. 2 All-Star games).
     expect(computeSeasonAverages(GAMELOG, { type: 3, before: "401869380", date: "2026-04-29T23:30Z" })).toEqual({
-      gp: 77, pts: 21.5, reb: 5.6, ast: 3.7, min: 33.8, fgPct: 47.7, tpPct: 38.2, ftPct: 82, fullRegularSeason: true,
+      gp: 77, pts: 21.5, reb: 5.6, ast: 3.7, stl: 0.8, blk: 0.7, to: 2.4, pf: 1.9, min: 33.8, fgPct: 47.7, tpPct: 38.2, ftPct: 82, fullRegularSeason: true,
     });
   });
 
