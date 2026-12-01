@@ -35,6 +35,23 @@ export async function getBoxScore(gameId) {
   return result;
 }
 
+// Season averages before a game: { gp, pts, reb, ast, fgPct, tpPct, ftPct, min,
+// fullRegularSeason } or { gp: 0, fullRegularSeason }. Throws on failure
+// (including AbortError when `signal` aborts); only successes are cached.
+export async function getSeasonAverages(athleteId, { season, type, before, date }, { signal } = {}) {
+  const query = new URLSearchParams({ season: String(season), type: String(type), before: String(before), date: String(date) });
+  const cacheKey = `season:${athleteId}:${query}`;
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+
+  const response = await fetch(`/api/player-season/${encodeURIComponent(athleteId)}?${query}`, { signal });
+  if (!response.ok) throw new Error(`Season averages request failed: ${response.status}`);
+  const data = await response.json();
+
+  setCache(cacheKey, data);
+  return data;
+}
+
 export async function getDateCounts(from, to) {
   const cacheKey = `counts:${from}:${to}`;
   const cached = getCached(cacheKey);

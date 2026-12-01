@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { X } from "lucide-react";
 import TeamLogo from "@/components/ui/TeamLogo";
+import { HERO_HEADSHOT_WIDTH, headshotSrc } from "@/components/player/headshotSrc";
+import { navState } from "@/lib/navState";
 import { nbaEnToHe, nbaShortHe } from "@/utils/consts";
 import { getWinner } from "@/utils/gameUtils";
 
@@ -50,6 +54,67 @@ function splitTeams(boxscore, game) {
   };
 }
 
+// "New: tap a player" hint above the table, shown until dismissed or until
+// the feature is no longer new.
+const HINT_KEY = "hint:player-page";
+const HINT_UNTIL = Date.parse("2027-01-15");
+
+function readHintVisible() {
+  if (typeof window === "undefined" || Date.now() > HINT_UNTIL) return false;
+  try {
+    return localStorage.getItem(HINT_KEY) !== "dismissed";
+  } catch {
+    return true;
+  }
+}
+
+function PlayerPageHint() {
+  const [visible, setVisible] = useState(readHintVisible);
+  if (!visible) return null;
+  const dismiss = () => {
+    setVisible(false);
+    try {
+      localStorage.setItem(HINT_KEY, "dismissed");
+    } catch {
+      // Storage blocked: hidden for this visit only.
+    }
+  };
+  return (
+    <div className="mb-2 flex items-center gap-2 ps-0.5 text-[13px] text-subtle">
+      <span className="rounded-md bg-brand px-1.5 py-px text-[11px] font-extrabold text-on-brand">חדש</span>
+      <span className="flex-1">הקישו על שחקן לעמוד השחקן במשחק</span>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="סגירת ההודעה"
+        className="grid size-11 shrink-0 place-items-center rounded-xl text-faint focus-visible:outline-3 focus-visible:outline-brand"
+      >
+        <X className="size-4" />
+      </button>
+    </div>
+  );
+}
+
+// Rows open the player page: the name is the link (keyboard, screen readers,
+// open in a new tab) and a click anywhere else on the row follows it.
+function followRowLink(e) {
+  if (e.defaultPrevented || e.target.closest("a")) return;
+  if (window.getSelection?.()?.toString()) return; // selecting text, not tapping
+  e.currentTarget.querySelector("a[data-player-link]")?.click();
+}
+
+// Start downloading the player page's hero headshot as soon as a row is
+// pressed or focused, so it is (nearly) ready when the page renders. Same URL
+// helper as PlayerHero, so the browser cache key matches; once per id.
+const preloadedHeadshots = new Set();
+function preloadHeadshot(id, src) {
+  if (!id || !src || preloadedHeadshots.has(id)) return;
+  preloadedHeadshots.add(id);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = headshotSrc(src, HERO_HEADSHOT_WIDTH);
+}
+
 function Message({ children }) {
   return <div className="rounded-xl border bg-surface p-6 text-center text-subtle">{children}</div>;
 }
@@ -91,14 +156,42 @@ export default function BoxScore({ game, summary }) {
   const playerRow = (a) => {
     const position = a.athlete?.position?.abbreviation;
     const fg = stat(a.stats, "FG");
+    const id = a.athlete?.id;
+    const headshot = a.athlete?.headshot?.href;
+    const preload = id && headshot ? () => preloadHeadshot(id, headshot) : undefined;
+    const name = (
+      <>
+        <span className="block max-w-[150px] truncate font-semibold">{a.athlete?.displayName}</span>
+        {!showAll && (position || fg) && (
+          <small className="block text-[11px] text-faint">
+            {[position, fg && `${fg} FG`].filter(Boolean).join(" · ")}
+          </small>
+        )}
+      </>
+    );
     return (
-      <tr key={a.athlete?.id || a.athlete?.displayName}>
-        <td className="sticky right-0 bg-surface px-3 py-2.5 text-right" dir="ltr">
-          <span className="block max-w-[150px] truncate font-semibold">{a.athlete?.displayName}</span>
-          {!showAll && (position || fg) && (
-            <small className="block text-[11px] text-faint">
-              {[position, fg && `${fg} FG`].filter(Boolean).join(" · ")}
-            </small>
+      <tr
+        key={id || a.athlete?.displayName}
+        onClick={id ? followRowLink : undefined}
+        onPointerDown={preload}
+        onFocus={preload}
+        className={id ? "group cursor-pointer hover:bg-surface-2" : undefined}
+      >
+        <td className="sticky right-0 bg-surface px-3 py-0.5 text-right group-hover:bg-surface-2" dir="ltr">
+          {id ? (
+            <Link
+              href={`/game/${game.id}/player/${id}`}
+              prefetch={false}
+              data-player-link
+              onClick={() => {
+                navState.cameFromGame = true;
+              }}
+              className="flex min-h-11 flex-col justify-center rounded-md py-1.5 focus-visible:outline-3 focus-visible:outline-brand"
+            >
+              {name}
+            </Link>
+          ) : (
+            <div className="flex min-h-11 flex-col justify-center py-1.5">{name}</div>
           )}
         </td>
         {columns.map((name) => {
@@ -110,13 +203,16 @@ export default function BoxScore({ game, summary }) {
             </td>
           );
         })}
+        <td className="w-6 pe-2 text-center text-xl leading-none text-faint" aria-hidden="true">
+          {id ? "‹" : ""}
+        </td>
       </tr>
     );
   };
 
   const divider = (label) => (
     <tr>
-      <td colSpan={columns.length + 1} className="sticky right-0 bg-surface-2 px-3 py-1 text-[11.5px] font-bold text-subtle">
+      <td colSpan={columns.length + 2} className="sticky right-0 bg-surface-2 px-3 py-1 text-[11.5px] font-bold text-subtle">
         {label}
       </td>
     </tr>
@@ -152,6 +248,8 @@ export default function BoxScore({ game, summary }) {
         </button>
       </div>
 
+      <PlayerPageHint />
+
       <div className="overflow-x-auto rounded-xl border bg-surface">
         <table className="w-full whitespace-nowrap text-sm tabular-nums">
           <thead>
@@ -160,6 +258,7 @@ export default function BoxScore({ game, summary }) {
               {columns.map((name) => (
                 <th key={name} className="px-2 py-2 font-semibold">{STAT_LABELS[name] || name}</th>
               ))}
+              <th className="w-6" aria-hidden="true" />
             </tr>
           </thead>
           <tbody className="[&>tr+tr]:border-t">
@@ -171,6 +270,7 @@ export default function BoxScore({ game, summary }) {
               {columns.map((name) => (
                 <td key={name} dir="ltr" className="px-2 py-2.5 text-center">{totals[names.indexOf(name)] || ""}</td>
               ))}
+              <td />
             </tr>
           </tbody>
         </table>
