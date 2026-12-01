@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import TeamLogo from "@/components/ui/TeamLogo";
+import { HERO_HEADSHOT_WIDTH, headshotSrc } from "@/components/player/headshotSrc";
 import { navState } from "@/lib/navState";
 import { nbaEnToHe, nbaShortHe } from "@/utils/consts";
 import { getWinner } from "@/utils/gameUtils";
@@ -102,6 +103,18 @@ function followRowLink(e) {
   e.currentTarget.querySelector("a[data-player-link]")?.click();
 }
 
+// Start downloading the player page's hero headshot as soon as a row is
+// pressed or focused, so it is (nearly) ready when the page renders. Same URL
+// helper as PlayerHero, so the browser cache key matches; once per id.
+const preloadedHeadshots = new Set();
+function preloadHeadshot(id, src) {
+  if (!id || !src || preloadedHeadshots.has(id)) return;
+  preloadedHeadshots.add(id);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = headshotSrc(src, HERO_HEADSHOT_WIDTH);
+}
+
 function Message({ children }) {
   return <div className="rounded-xl border bg-surface p-6 text-center text-subtle">{children}</div>;
 }
@@ -144,6 +157,8 @@ export default function BoxScore({ game, summary }) {
     const position = a.athlete?.position?.abbreviation;
     const fg = stat(a.stats, "FG");
     const id = a.athlete?.id;
+    const headshot = a.athlete?.headshot?.href;
+    const preload = id && headshot ? () => preloadHeadshot(id, headshot) : undefined;
     const name = (
       <>
         <span className="block max-w-[150px] truncate font-semibold">{a.athlete?.displayName}</span>
@@ -158,6 +173,8 @@ export default function BoxScore({ game, summary }) {
       <tr
         key={id || a.athlete?.displayName}
         onClick={id ? followRowLink : undefined}
+        onPointerDown={preload}
+        onFocus={preload}
         className={id ? "group cursor-pointer hover:bg-surface-2" : undefined}
       >
         <td className="sticky right-0 bg-surface px-3 py-0.5 text-right group-hover:bg-surface-2" dir="ltr">

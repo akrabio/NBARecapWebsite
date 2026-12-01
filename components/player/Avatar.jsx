@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { headshotSrc, headshotWidth } from "./headshotSrc";
 
 /** "LeBron James" → "LJ". */
 export function initials(name) {
@@ -22,14 +23,11 @@ export const catchEarlyError = (setFailed) => (img) => {
 };
 
 /**
- * ESPN's full headshots are 1040×760 PNGs (~200 KB). For small avatars, ask
- * ESPN's image combiner for a resized copy (2× the CSS size).
+ * ESPN's full headshots are 1040×760 PNGs (~200 KB). Small avatars use our
+ * resized WebP route at the smallest allowed width ≥ 2× the CSS size.
  */
 export function smallHeadshot(src, cssPx) {
-  const m = /^https:\/\/a\.espncdn\.com(\/i\/headshots\/[^?]+\.png)$/.exec(src || "");
-  if (!m) return src;
-  const w = Math.round(cssPx * 2 * (1040 / 760));
-  return `https://a.espncdn.com/combiner/i?img=${m[1]}&w=${w}&h=${cssPx * 2}`;
+  return headshotSrc(src, headshotWidth(cssPx));
 }
 
 /**

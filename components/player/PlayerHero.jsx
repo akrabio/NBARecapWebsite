@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronRight, Share } from "lucide-react";
 import TeamLogo from "@/components/ui/TeamLogo";
 import Avatar, { catchEarlyError, initials } from "./Avatar";
+import { HERO_HEADSHOT_WIDTH, headshotSrc } from "./headshotSrc";
 import { fmt1 } from "./format";
 import { teamShortHe } from "./teams";
 
@@ -92,7 +93,7 @@ export default function PlayerHero({ player, team, opponent, advanced, ref }) {
         {player.headshot && !failed ? (
           <img
             ref={catchEarlyError(setFailed)}
-            src={player.headshot}
+            src={headshotSrc(player.headshot, HERO_HEADSHOT_WIDTH)}
             alt={player.name}
             width={1040}
             height={760}
