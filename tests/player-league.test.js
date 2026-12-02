@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { normalizeZones, zoneTone } from "@/components/player/format";
 import {
+  LEAGUE_AST_TO,
   LEAGUE_EFG,
   LEAGUE_TS,
   LEAGUE_ZONE_FG,
@@ -22,6 +23,7 @@ describe("computeLeagueShooting (real byteam fixture)", () => {
     expect(result.teams).toBe(30);
     expect(result.ts).toBeCloseTo(0.5814, 4);
     expect(result.efg).toBeCloseTo(0.54565, 4);
+    expect(result.astTo).toBeCloseTo(1.938, 3);
   });
 
   it("returns null with fewer than 30 teams", () => {
@@ -70,7 +72,7 @@ describe("getLeagueAverages", () => {
     quiet();
     vi.stubGlobal("fetch", vi.fn(impl));
     await expect(getLeagueAverages(2026)).resolves.toEqual({
-      ts: LEAGUE_TS, efg: LEAGUE_EFG, usg: 20, zones: LEAGUE_ZONE_FG, source: "fallback", season: 2026,
+      ts: LEAGUE_TS, efg: LEAGUE_EFG, astTo: LEAGUE_AST_TO, usg: 20, zones: LEAGUE_ZONE_FG, source: "fallback", season: 2026,
     });
   });
 

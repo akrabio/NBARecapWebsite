@@ -52,7 +52,7 @@ function StintBar({ stints, nPeriods }) {
           );
         })}
       </div>
-      <p className="text-xs text-faint">{summary} · מחושב מחילופי השחקנים ב־play-by-play</p>
+      <p className="text-xs text-faint">{summary}</p>
     </>
   );
 }
