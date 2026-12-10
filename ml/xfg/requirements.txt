@@ -1,0 +1,8 @@
+# xFG training (docs/xfg-model-plan.md §6). Python 3.13, in ml/.venv:
+#   python3 -m venv ml/.venv && ml/.venv/bin/pip install -r ml/xfg/requirements.txt
+# macOS: LightGBM needs OpenMP (brew install libomp).
+lightgbm==4.7.0
+scikit-learn==1.10.0
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.11.2
