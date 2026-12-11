@@ -2,15 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, X } from "lucide-react";
-import { clock as fmtClock, distance, isPlotted, prefersReducedMotion, resultLabel, shortPeriod, shotWhen } from "./format";
+import { clock as fmtClock, distance, isPlotted, pct, prefersReducedMotion, resultLabel, shortPeriod, shotWhen } from "./format";
 
 /**
  * Every attempt as a button list: the keyboard and screen-reader path for the map.
  * Controlled: `selectedId` comes from the parent. Opens itself when a shot gets selected
  * and scrolls the row into view inside the list (not the page).
- * @param {{ shots: object[], selectedId: string|null, onSelect: (playId) => void }} props
+ * With `xfg` (playId → make probability) each row also shows the shot's chance.
+ * @param {{ shots: object[], selectedId: string|null, onSelect: (playId) => void, xfg?: Record<string, number>|null }} props
  */
-export default function ShotList({ shots = [], selectedId, onSelect }) {
+export default function ShotList({ shots = [], selectedId, onSelect, xfg = null }) {
   const [open, setOpen] = useState(false);
   const [prevSelected, setPrevSelected] = useState(selectedId);
   const listRef = useRef(null);
@@ -45,20 +46,26 @@ export default function ShotList({ shots = [], selectedId, onSelect }) {
         {shots.map((s) => {
           const selected = s.playId === selectedId;
           const where = [s.typeLabel, distance(s), isPlotted(s) ? "" : "מחוץ למפה"].filter(Boolean).join(" · ");
+          const chance = typeof xfg?.[s.playId] === "number" ? pct(xfg[s.playId]) : null;
           return (
             <li key={s.playId}>
               <button
                 type="button"
                 data-shot-id={s.playId}
                 aria-pressed={selected}
-                aria-label={`${resultLabel(s)}${s.made && s.value ? ` (${s.value})` : ""} · ${where}, ${shotWhen(s)}`}
+                aria-label={`${resultLabel(s)}${s.made && s.value ? ` (${s.value})` : ""} · ${where}, ${shotWhen(s)}${chance ? `, סיכוי קליעה ${chance}` : ""}`}
                 onClick={() => onSelect?.(s.playId)}
-                className="grid min-h-[46px] w-full grid-cols-[52px_1fr_auto] items-center gap-2 border-t px-1 text-start text-[13.5px] focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-brand aria-pressed:bg-brand/12"
+                className={`grid min-h-[46px] w-full ${xfg ? "grid-cols-[52px_1fr_40px_auto]" : "grid-cols-[52px_1fr_auto]"} items-center gap-2 border-t px-1 text-start text-[13.5px] focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-brand aria-pressed:bg-brand/12`}
               >
                 <span className="text-xs text-faint tabular-nums">
                   {shortPeriod(s.period)} {s.clock || fmtClock(s.clockSec)}
                 </span>
                 <span className="min-w-0 truncate">{where}</span>
+                {xfg && (
+                  <span className="text-end text-xs font-semibold text-faint tabular-nums" dir="ltr">
+                    {chance ?? ""}
+                  </span>
+                )}
                 {s.made ? (
                   <span className="inline-flex items-center gap-0.5 font-extrabold text-good tabular-nums">
                     <Check size={15} strokeWidth={3} aria-hidden="true" />

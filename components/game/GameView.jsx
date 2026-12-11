@@ -15,7 +15,8 @@ import { navState } from "@/lib/navState";
 import { keyTargetKind, siblingNavAllowed } from "@/lib/replay/keyboard";
 import { parseRecap } from "@/lib/recap";
 import { formatLongDate } from "@/lib/dates";
-import { getBoxScore } from "@/utils/api";
+import { getBoxScore, getGameXfg } from "@/utils/api";
+import { buildPlayerIndex } from "./playerLinks";
 import { getTags } from "@/utils/gameStory";
 import { formatRecord, formatScore, getWinner, matchupText } from "@/utils/gameUtils";
 import { matchupColors } from "@/utils/teamColors";
@@ -107,6 +108,22 @@ export default function GameView({ game, media, siblings, initialTab }) {
   // Replay mode: the running replay scoreboard is the only score on the page,
   // so the final-score hero and the top bar's compact final score are hidden.
   const replayMode = tab === "replay";
+
+  // Box-score players by team, so the recap's standout rows can link to player pages.
+  const playerIndex = useMemo(() => (summary.status === "ready" ? buildPlayerIndex(summary.boxscore) : null), [summary]);
+
+  // Team xFG for the recap's shot-quality card (hidden while loading fails or the game is live)
+  const [xfg, setXfg] = useState({ status: game.espn_game_id ? "loading" : "error" });
+  useEffect(() => {
+    if (!game.espn_game_id) return;
+    let cancelled = false;
+    getGameXfg(game.espn_game_id)
+      .then((data) => !cancelled && setXfg(data?.teams ? { status: "ready", data } : { status: "error" }))
+      .catch(() => !cancelled && setXfg({ status: "error" }));
+    return () => {
+      cancelled = true;
+    };
+  }, [game.espn_game_id]);
 
   // Box score + quarter scores (one ESPN request, shared by both tabs)
   useEffect(() => {
@@ -358,7 +375,7 @@ export default function GameView({ game, media, siblings, initialTab }) {
           <>
             {game.headline && <h2 className="text-[22px] leading-snug font-black lg:text-[26px]">{game.headline}</h2>}
             {game.one_liner && <p className="mt-2 mb-5 text-[17px] leading-relaxed text-body">{game.one_liner}</p>}
-            <RecapBody game={game} recap={recap} media={media} />
+            <RecapBody game={game} recap={recap} media={media} xfg={xfg} players={playerIndex} />
             <GameFlow game={game} />
             {siblings.length > 1 && (
               <nav className="mt-7 grid grid-cols-2 gap-2 lg:hidden" aria-label="משחקים נוספים מאותו יום">

@@ -6,6 +6,9 @@ import { fetchEspnSummary } from "@/lib/espn";
 import { getGameById } from "@/lib/games";
 import { buildPlayerGame } from "@/lib/player/build";
 import { getLeagueAverages } from "@/lib/player/league";
+import { playerXfg } from "@/lib/xfg/player";
+import { scoreGame } from "@/lib/xfg/score";
+import model from "@/lib/xfg/model.json";
 
 // One player's game (docs/player-page-plan.md §3). The page reads no cookies,
 // headers or search params, so it is generated statically on first request
@@ -24,9 +27,22 @@ const isPlayerId = (id) => /^\d{1,12}$/.test(id || "");
 // fetch is in the data cache, so only the build runs per render.
 const loadSummary = cache((espnGameId) => fetchEspnSummary(espnGameId));
 
+// The xFG model runs here, on the server; only its numbers reach the client.
+// A scoring failure hides the xFG pieces rather than the page.
+function scoreForPlayer(summary, data) {
+  try {
+    return playerXfg(scoreGame(summary, model), data);
+  } catch (error) {
+    console.error(`[xfg] player scoring failed: ${error?.message || error}`);
+    return null;
+  }
+}
+
 const loadPlayerGame = cache(async (espnGameId, playerId) => {
   const summary = await loadSummary(espnGameId);
-  return summary ? buildPlayerGame(summary, playerId) : null;
+  if (!summary) return null;
+  const data = buildPlayerGame(summary, playerId);
+  return data ? { ...data, xfg: data.final ? scoreForPlayer(summary, data) : null } : null;
 });
 
 function statLine(data) {

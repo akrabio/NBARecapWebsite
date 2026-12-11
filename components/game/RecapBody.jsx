@@ -4,6 +4,7 @@ import { Fragment, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import VideoEmbed from "./VideoEmbed";
+import ShotQualityCard from "./ShotQualityCard";
 import StatsSummary from "./StatsSummary";
 import ScoreRail from "./ScoreRail";
 import { getReadingMinutes, matchTablesToTeams } from "@/lib/recap";
@@ -59,7 +60,7 @@ function GameImage({ image, rail }) {
 
 // `media` ({ photos, videoId }) comes from the server with the page, so the
 // photos and video are in place on first render.
-export default function RecapBody({ game, recap, media }) {
+export default function RecapBody({ game, recap, media, xfg, players }) {
   const images = media?.photos || [];
 
   const tables = matchTablesToTeams(game, recap.tables);
@@ -85,7 +86,7 @@ export default function RecapBody({ game, recap, media }) {
       {recap.blocks.map((block, i) => {
         if (block.type === "table") {
           // Matched tables become one labeled summary; otherwise show them as-is.
-          if (tables) return i === summaryAt ? <StatsSummary key={i} game={game} tables={tables} /> : null;
+          if (tables) return i === summaryAt ? <StatsSummary key={i} game={game} tables={tables} xfg={xfg} players={players} /> : null;
           const table = recap.tables[block.index];
           const markdown = [table.head, table.head.map(() => "---"), ...table.rows].map((r) => `| ${r.join(" | ")} |`).join("\n");
           return (
@@ -107,6 +108,8 @@ export default function RecapBody({ game, recap, media }) {
           </Fragment>
         );
       })}
+      {/* Without a matched summary, the shot-quality card closes the recap on its own. */}
+      {!tables && <ShotQualityCard game={game} xfg={xfg} standalone />}
       {rail && <ScoreRail marks={marks} colors={colors} />}
     </article>
   );
