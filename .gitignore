@@ -50,3 +50,5 @@ mockups
 /ml/.venv/
 /ml/xfg/artifacts/
 __pycache__/
+
+docs
