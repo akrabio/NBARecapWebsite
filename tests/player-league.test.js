@@ -4,6 +4,7 @@ import { normalizeZones, zoneTone } from "@/components/player/format";
 import {
   LEAGUE_AST_TO,
   LEAGUE_EFG,
+  LEAGUE_FT,
   LEAGUE_TS,
   LEAGUE_ZONE_FG,
   computeLeagueShooting,
@@ -24,6 +25,8 @@ describe("computeLeagueShooting (real byteam fixture)", () => {
     expect(result.ts).toBeCloseTo(0.5814, 4);
     expect(result.efg).toBeCloseTo(0.54565, 4);
     expect(result.astTo).toBeCloseTo(1.938, 3);
+    // FT% = 45224 / 57768
+    expect(result.ft).toBeCloseTo(0.78286, 4);
   });
 
   it("returns null with fewer than 30 teams", () => {
@@ -57,6 +60,7 @@ describe("getLeagueAverages", () => {
     expect(league.source).toBe("espn");
     expect(league.season).toBe(2026);
     expect(league.ts).toBeCloseTo(0.5814, 4);
+    expect(league.ft).toBeCloseTo(0.78286, 4);
     expect(league.usg).toBe(20);
     expect(league.zones).toBe(LEAGUE_ZONE_FG);
     expect(fetch.mock.calls[0][0]).toContain("season=2026&seasontype=2");
@@ -72,7 +76,7 @@ describe("getLeagueAverages", () => {
     quiet();
     vi.stubGlobal("fetch", vi.fn(impl));
     await expect(getLeagueAverages(2026)).resolves.toEqual({
-      ts: LEAGUE_TS, efg: LEAGUE_EFG, astTo: LEAGUE_AST_TO, usg: 20, zones: LEAGUE_ZONE_FG, source: "fallback", season: 2026,
+      ts: LEAGUE_TS, efg: LEAGUE_EFG, astTo: LEAGUE_AST_TO, ft: LEAGUE_FT, usg: 20, zones: LEAGUE_ZONE_FG, source: "fallback", season: 2026,
     });
   });
 

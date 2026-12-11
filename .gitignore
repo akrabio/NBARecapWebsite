@@ -42,3 +42,13 @@ next-env.d.ts
 
 
 mockups
+
+.claude
+
+# xFG training data and environment
+/ml/data/
+/ml/.venv/
+/ml/xfg/artifacts/
+__pycache__/
+
+docs

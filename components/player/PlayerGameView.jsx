@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/Toast";
 import { navState } from "@/lib/navState";
@@ -12,6 +12,7 @@ import PlayerStatGrid from "./PlayerStatGrid";
 import ShotChart from "./ShotChart";
 import ShotDetail from "./ShotDetail";
 import ShotList from "./ShotList";
+import ShotQuality from "./ShotQuality";
 import AdvancedGrid from "./AdvancedGrid";
 import MinutesTimeline from "./MinutesTimeline";
 import MoreFromGame from "./MoreFromGame";
@@ -117,10 +118,14 @@ export default function PlayerGameView({ data, gameId }) {
     }
   };
 
+  // xFG for this player's shots (server-computed; null hides every xFG piece).
+  const xfgById = data.xfg?.byPlayId ?? null;
   const selectShot = (id) => {
     setSelectedShotId((prev) => (prev === id ? null : id));
-    setMapMode("shots");
+    // The bubble lives on the shot views; the difficulty view stays as it is.
+    setMapMode((m) => (m === "zones" ? "shots" : m));
   };
+  const clearShot = useCallback(() => setSelectedShotId(null), []);
   const changeMode = (mode) => {
     setMapMode(mode);
     if (mode === "zones") setSelectedShotId(null);
@@ -175,13 +180,16 @@ export default function PlayerGameView({ data, gameId }) {
                       onModeChange={changeMode}
                       selectedId={selectedShotId}
                       onSelect={selectShot}
+                      onClear={clearShot}
                       teamColor={team.color}
+                      xfg={xfgById}
                       coverage={coverage}
                       line={line}
                       leagueZones={data.league?.zones}
                     />
-                    <ShotDetail shot={selectedShot} />
-                    {shots.length > 0 && <ShotList shots={shots} selectedId={selectedShotId} onSelect={selectShot} />}
+                    <ShotQuality xfg={data.xfg} />
+                    <ShotDetail shot={selectedShot} xfg={selectedShot ? xfgById?.[selectedShot.playId] : null} />
+                    {shots.length > 0 && <ShotList shots={shots} selectedId={selectedShotId} onSelect={selectShot} xfg={xfgById} />}
                   </div>
                 </Section>
 

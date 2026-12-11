@@ -26,6 +26,19 @@ export const COURT_THEME = Object.freeze({
   "--zone-hot": "light-dark(#e0592a, #ff7a3d)",
   "--zone-avg": "light-dark(#d9b25c, #c9a24e)",
   "--zone-cold": "light-dark(#5b8fc9, #4f86c6)",
+  // Shot quality (lib/xfg/player.js bins): one violet hue (used nowhere else on
+  // the page) in ordinal lightness steps, good = most prominent in both themes.
+  // Checked with the dataviz ordinal validator against both courts.
+  "--q-good": "light-dark(#48198a, #dbceff)",
+  "--q-ok": "light-dark(#7447c8, #a689f1)",
+  "--q-poor": "light-dark(#9e87e0, #6f57ab)",
+});
+
+/** Shot-quality bins: one label for a shot, a plural for the strip, and the map color. */
+export const QUALITY = Object.freeze({
+  good: { one: "טובה", many: "טובות", color: "var(--q-good)" },
+  ok: { one: "סבירה", many: "סבירות", color: "var(--q-ok)" },
+  poor: { one: "חלשה", many: "חלשות", color: "var(--q-poor)" },
 });
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);

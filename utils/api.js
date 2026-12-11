@@ -35,6 +35,20 @@ export async function getBoxScore(gameId) {
   return result;
 }
 
+// Team xFG and expected score for a finished game: { modelVersion, teams: { away, home } },
+// or { hidden } when it isn't shown (live game, missing locations). Throws on failure.
+export async function getGameXfg(gameId) {
+  const cacheKey = `xfg:${gameId}`;
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+
+  const response = await fetch(`/api/xfg/${encodeURIComponent(gameId)}`);
+  if (!response.ok) throw new Error(`xFG request failed: ${response.status}`);
+  const data = await response.json();
+  if (!data.hidden) setCache(cacheKey, data);
+  return data;
+}
+
 // Season averages before a game: { gp, pts, reb, ast, fgPct, tpPct, ftPct, min,
 // fullRegularSeason } or { gp: 0, fullRegularSeason }. Throws on failure
 // (including AbortError when `signal` aborts); only successes are cached.

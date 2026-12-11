@@ -164,8 +164,21 @@
 .animate-sheet-up { animation: sheet-up 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .animate-fade-in { animation: fade-in 0.2s ease; }
 
+/* Popovers (the shot bubble): scale in from the tail. Set transform-origin inline. */
+@keyframes pop-in {
+  from { transform: scale(0.92); opacity: 0; }
+}
+.animate-pop-in { animation: pop-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Floating layers (DESIGN.md §7): one shadow, per theme. */
+.shadow-float { box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shadow-float { box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); }
+}
+:root[data-theme="dark"] .shadow-float { box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-shimmer, .animate-sheet-up, .animate-fade-in {
+  .animate-shimmer, .animate-sheet-up, .animate-fade-in, .animate-pop-in {
     animation: none;
   }
 }
