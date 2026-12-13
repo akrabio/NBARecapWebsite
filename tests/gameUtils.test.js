@@ -83,7 +83,8 @@ describe("scores", () => {
     const name = (team) => team.split(" ").pop();
     expect(formatScore(0)).toBe(0);
     expect(formatScore(null)).toBe("–");
-    expect(matchupText(game, name)).toBe("Spurs 115–111 Knicks");
+    expect(matchupText(game, name)).toBe("Spurs 115:111 Knicks");
+    expect(matchupText({ ...game, home_score: 120 }, name)).toBe("Knicks 120:115 Spurs");
     expect(matchupText({ ...game, home_score: null }, name)).toBe("Spurs נגד Knicks");
   });
 });

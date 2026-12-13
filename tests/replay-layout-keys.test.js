@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOTH_MIN_WIDTH, STICKY_TOP, TABLE_MIN_WIDTH, TABLES_GAP, tableLayoutFor } from "@/lib/replay/layout";
-import { keyTargetKind, replayShortcut, siblingNavAllowed } from "@/lib/replay/keyboard";
+import { keyTargetKind, replayShortcut } from "@/lib/replay/keyboard";
 
 describe("tableLayoutFor", () => {
   it("uses tabs below the threshold and both at/above it", () => {
@@ -72,19 +72,3 @@ describe("replayShortcut", () => {
   });
 });
 
-describe("siblingNavAllowed", () => {
-  const base = { key: "ArrowDown", targetKind: "other", desktop: true, insideReplay: false, dialogOpen: false };
-  it("navigates on desktop from plain targets", () => {
-    expect(siblingNavAllowed(base)).toBe(true);
-    expect(siblingNavAllowed({ ...base, key: "ArrowUp", targetKind: "activatable" })).toBe(true);
-  });
-  it("never from the replay panel, form controls, dialogs, handled or modified keys, or mobile", () => {
-    expect(siblingNavAllowed({ ...base, insideReplay: true })).toBe(false);
-    expect(siblingNavAllowed({ ...base, targetKind: "editable" })).toBe(false);
-    expect(siblingNavAllowed({ ...base, dialogOpen: true })).toBe(false);
-    expect(siblingNavAllowed({ ...base, defaultPrevented: true })).toBe(false);
-    expect(siblingNavAllowed({ ...base, altKey: true })).toBe(false);
-    expect(siblingNavAllowed({ ...base, desktop: false })).toBe(false);
-    expect(siblingNavAllowed({ ...base, key: "ArrowLeft" })).toBe(false);
-  });
-});

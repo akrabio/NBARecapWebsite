@@ -214,12 +214,13 @@ export function getWinner(game) {
 export const formatScore = (score) => (score == null ? "–" : score);
 
 /**
- * "ניקס 105–98 ספרס", or "ניקס נגד ספרס" when the scores are missing
+ * "ניקס 105:98 ספרס", winner first with a colon (reads the same way in
+ * right-to-left text), or "ספרס נגד ניקס" (away first) when the scores are missing
  * @param {object} game - Game object
  * @param {(team: string) => string} name - Team name formatter
  */
 export function matchupText(game, name) {
-  return game.home_score != null && game.away_score != null
-    ? `${name(game.away_team)} ${game.away_score}–${game.home_score} ${name(game.home_team)}`
-    : `${name(game.away_team)} נגד ${name(game.home_team)}`;
+  if (game.home_score == null || game.away_score == null) return `${name(game.away_team)} נגד ${name(game.home_team)}`;
+  const [w, l] = getWinner(game) === "home" ? ["home", "away"] : ["away", "home"];
+  return `${name(game[`${w}_team`])} ${game[`${w}_score`]}:${game[`${l}_score`]} ${name(game[`${l}_team`])}`;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ListOrdered } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import TeamLogo from "@/components/ui/TeamLogo";
 import { conferenceTable } from "@/lib/standings";
@@ -19,7 +18,7 @@ function Move({ move }) {
   if (!move) return null;
   const up = move > 0;
   return (
-    <span className={`text-[10.5px] font-extrabold ${up ? "text-good" : "text-bad"}`} aria-label={up ? `עלתה ${move}` : `ירדה ${-move}`}>
+    <span className={`text-[10.5px] font-bold ${up ? "text-good" : "text-bad"}`} aria-label={up ? `עלתה ${move}` : `ירדה ${-move}`}>
       {up ? "▲" : "▼"}
       {Math.abs(move)}
     </span>
@@ -44,7 +43,7 @@ function StandingsTable({ standings, conf, favorite }) {
         {rows.map((row) => (
           <tr
             key={row.team}
-            className={`${row.team === favorite ? "bg-brand/10 font-extrabold" : ""} ${
+            className={`${row.team === favorite ? "bg-surface-2 font-bold" : ""} ${
               row.rank === PLAYOFF_SEEDS ? "border-b-2 border-faint" : row.rank === PLAY_IN_SEEDS ? "border-b-2 border-dashed border-faint" : "border-b"
             }`}
           >
@@ -71,7 +70,7 @@ function StandingsTable({ standings, conf, favorite }) {
   );
 }
 
-// A row that opens the league table
+// The "full standings" button (with the brand board's hatch) and the table
 export default function StandingsSheet({ standings, favorite }) {
   const [open, setOpen] = useState(false);
   const [conf, setConf] = useState(standings[favorite]?.conf || "E");
@@ -80,11 +79,9 @@ export default function StandingsSheet({ standings, favorite }) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="mb-2.5 flex min-h-12 w-full items-center gap-2.5 rounded-[18px] border bg-surface px-3.5 text-[15px] font-bold active:bg-surface-2 lg:hover:bg-surface-2"
+        className="hatch mt-1.5 flex min-h-11 w-full items-center justify-center rounded-[10px] text-sm font-bold hover:underline hover:underline-offset-4"
       >
-        <ListOrdered className="h-[18px] w-[18px] text-subtle" />
-        טבלת הליגה
-        <ChevronLeft className="ms-auto h-[18px] w-[18px] text-faint" />
+        לטבלה המלאה ‹
       </button>
       <Sheet open={open} onOpenChange={setOpen} title="טבלת הליגה">
         <div className="mx-[18px] mt-1 mb-2 flex rounded-xl bg-surface-2 p-0.5" role="tablist" aria-label="קונפרנס">
@@ -94,7 +91,7 @@ export default function StandingsSheet({ standings, favorite }) {
               role="tab"
               aria-selected={conf === key}
               onClick={() => setConf(key)}
-              className={`h-9 flex-1 rounded-[10px] text-[14px] font-bold ${conf === key ? "bg-surface text-ink shadow-sm" : "text-subtle"}`}
+              className={`h-9 flex-1 rounded-[10px] text-[14px] ${conf === key ? "bg-app font-bold text-ink" : "text-subtle"}`}
             >
               {label}
             </button>

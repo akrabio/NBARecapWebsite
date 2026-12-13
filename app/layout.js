@@ -1,4 +1,4 @@
-import { Heebo } from "next/font/google";
+import { Open_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next"
 import Toaster from "@/components/ui/Toast";
 import ServiceWorker from "@/components/ServiceWorker";
@@ -6,8 +6,9 @@ import ThemeSync from "@/components/ThemeSync";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const heebo = Heebo({
-  variable: "--font-heebo",
+// The brand font (DESIGN.md §4): variable, 300–800
+const openSans = Open_Sans({
+  variable: "--font-open-sans",
   subsets: ["hebrew", "latin"],
 });
 
@@ -42,8 +43,8 @@ export const viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f6f8' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b0d12' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#161414' },
   ],
 };
 
@@ -56,7 +57,7 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${heebo.variable} font-sans antialiased`}>
+      <body className={`${openSans.variable} font-sans antialiased`}>
         {children}
         <Toaster />
         <Analytics />

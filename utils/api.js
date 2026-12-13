@@ -66,16 +66,15 @@ export async function getSeasonAverages(athleteId, { season, type, before, date 
   return data;
 }
 
-export async function getDateCounts(from, to) {
-  const cacheKey = `counts:${from}:${to}`;
-  const cached = getCached(cacheKey);
-  if (cached) return cached;
-
-  const response = await fetch(`/api/records/counts?from=${from}&to=${to}`);
-  if (!response.ok) throw new Error(`Counts request failed: ${response.status}`);
-  const data = await response.json();
-  const counts = data.counts || {};
-
-  setCache(cacheKey, counts);
-  return counts;
+// Players for search (app/api/search/players), fetched once per visit
+let searchPlayers = null;
+export function getSearchPlayers() {
+  searchPlayers ??= fetch("/api/search/players")
+    .then((response) => (response.ok ? response.json() : { players: [] }))
+    .then((data) => data.players || [])
+    .catch(() => {
+      searchPlayers = null;
+      return [];
+    });
+  return searchPlayers;
 }

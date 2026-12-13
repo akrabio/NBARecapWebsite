@@ -14,13 +14,15 @@ function Gauge({ label, value, refValue = null, max, shown, help }) {
   const hasRef = isNum(refValue);
   const width = has ? clamp01(value / max) * 100 : 0;
   const tick = hasRef ? clamp01(refValue / max) * 100 : 0;
+  // Green/red only when there is a league average to compare with; otherwise neutral.
+  const fill = !hasRef ? "bg-subtle" : has && value >= refValue ? "bg-good" : "bg-bad";
   return (
-    <div className="grid gap-1.5 rounded-2xl border bg-surface p-3">
+    <div className="grid gap-1.5 rounded-[10px] border p-3">
       <span className="text-[12.5px] font-semibold text-subtle">{label}</span>
-      <b className="text-2xl leading-none font-black tabular-nums">{has ? shown : "—"}</b>
+      <b className="text-2xl leading-none font-bold tabular-nums">{has ? shown : "—"}</b>
       <span className="relative h-1.5 rounded-[3px] bg-surface-2" aria-hidden="true">
         <i
-          className={`absolute inset-y-0 start-0 rounded-[3px] ${has && hasRef && value >= refValue ? "bg-good" : "bg-brand"}`}
+          className={`absolute inset-y-0 start-0 rounded-[3px] ${fill}`}
           style={{ width: `${width}%` }}
         />
         {hasRef && <u className="absolute -top-[3px] -bottom-[3px] w-0.5 bg-ink opacity-55" style={{ insetInlineStart: `${tick}%` }} />}

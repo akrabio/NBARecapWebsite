@@ -1,13 +1,14 @@
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { userAgent } from "next/server";
-import BrowseColumn from "@/components/games/BrowseColumn";
+import Footer from "@/components/Footer";
+import DatePager from "@/components/games/DatePager";
+import GamesList from "@/components/games/GamesList";
+import TeamBar from "@/components/games/TeamBar";
 import { TeamPickerProvider } from "@/components/games/TeamPicker";
-import GameView from "@/components/game/GameView";
-import { NavigationProvider } from "@/components/NavigationProvider";
-import { getBrowseData, toSiblings } from "@/lib/browse";
+import TopBar from "@/components/shell/TopBar";
+import { NavigationProvider, PendingFade } from "@/components/NavigationProvider";
+import { getBrowseData } from "@/lib/browse";
 import { readFavorite } from "@/lib/favorite-server";
-import { getGameById, getGameMedia, warmGames } from "@/lib/games";
+import { warmGames } from "@/lib/games";
 import { todayKey } from "@/lib/dates";
 import { nbaEnToHe } from "@/utils/consts";
 
@@ -22,33 +23,24 @@ export default async function Home({ searchParams }) {
   const { favorite, showPrompt } = await readFavorite();
   const data = await getBrowseData({ date: params.date, team, favorite, today });
 
-  // Desktop shows the top game beside the list, so the right pane is never
-  // empty. It's rendered on the server (no pop-in after load) and skipped
-  // for phones, which never show it.
-  const isPhone = userAgent({ headers: await headers() }).device.type === "mobile";
-  const preview = !isPhone && data.ordered[0] ? await getGameById(data.ordered[0].id) : null;
-  const previewMedia = preview ? await getGameMedia(preview) : null;
-
   // Readers pick a game from this list next; get each one ready meanwhile.
-  warmGames(data.ordered.filter((game) => game.id !== preview?.id));
+  warmGames(data.ordered);
 
   return (
     <NavigationProvider>
       <TeamPickerProvider favorite={favorite}>
-        <div className="lg:grid lg:grid-cols-[400px_1fr]">
-          <BrowseColumn
-            data={data}
-            today={today}
-            favorite={favorite}
-            showPrompt={showPrompt}
-            selectedId={preview?.id}
-          />
-          {preview && (
-            <div className="hidden lg:block">
-              <GameView key={preview.id} game={preview} media={previewMedia} siblings={toSiblings(data.ordered)} />
-            </div>
+        <TopBar />
+        <main className="mx-auto max-w-[1040px] px-4">
+          {team ? (
+            <TeamBar team={team} count={data.games.length} />
+          ) : (
+            <DatePager date={data.date} count={data.missing ? null : data.ordered.length} {...data.pager} />
           )}
-        </div>
+          <PendingFade>
+            <GamesList data={data} favorite={favorite} showPrompt={showPrompt} />
+          </PendingFade>
+        </main>
+        <Footer />
       </TeamPickerProvider>
     </NavigationProvider>
   );

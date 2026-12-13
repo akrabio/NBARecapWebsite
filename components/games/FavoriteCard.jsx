@@ -4,7 +4,6 @@ import SinceLastVisit from "./SinceLastVisit";
 import TeamLogo from "@/components/ui/TeamLogo";
 import WinProbStrip from "@/components/ui/WinProbStrip";
 import { formatRecord, getWinner } from "@/utils/gameUtils";
-import { getTeamColors } from "@/utils/teamColors";
 import { rankMove } from "@/lib/standings";
 import { nbaEnToHe, nbaShortHe } from "@/utils/consts";
 
@@ -27,7 +26,7 @@ const vs = ({ home, opponent }) => `${home ? "מול " : "ב"}${short(opponent)}
 
 function ResultBadge({ won }) {
   return (
-    <span className={`rounded-md px-1.5 py-0.5 text-xs font-extrabold ${won ? "bg-good/15 text-good" : "bg-bad/15 text-bad"}`}>
+    <span className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${won ? "bg-good/15 text-good" : "bg-bad/15 text-bad"}`}>
       {won ? "ניצחון" : "הפסד"}
     </span>
   );
@@ -53,7 +52,7 @@ function formatTipOff(iso) {
 // "My team": last night's result and takeaway, form, standing and the next game.
 // `recent` is the team's last games up to this date, newest first; `nextGame`
 // is undefined when it wasn't looked up (an old night).
-export default function FavoriteCard({ team, game, recent, standing, nextGame, date, selectedId }) {
+export default function FavoriteCard({ team, game, recent, standing, nextGame, date }) {
   const latest = game || recent[0];
   const record = standing ? `${standing.w}-${standing.l}` : latest && formatRecord(latest.title, team);
   const move = rankMove(standing);
@@ -63,21 +62,17 @@ export default function FavoriteCard({ team, game, recent, standing, nextGame, d
   const result = game && fromTeamSide(game, team);
 
   return (
-    <section
-      className="relative mb-2.5 overflow-hidden rounded-[18px] border bg-surface"
-      style={{ "--c": getTeamColors(team).primary }}
-    >
-      <span className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--c)_22%,transparent),transparent)]" />
+    <section className="relative overflow-hidden rounded-[10px] border">
       <div className="relative flex items-center gap-2.5 px-3.5 pt-3 pb-1">
         <TeamLogo teamName={team} hebrewName={nbaEnToHe[team]} size="md" className="shrink-0" />
         <div>
-          <b className="block text-[17px] font-extrabold">{nbaEnToHe[team]}</b>
+          <b className="block text-[17px] font-bold">{nbaEnToHe[team]}</b>
           <small className="text-[12.5px] text-subtle">
             {standing && (
               <>
                 מקום {standing.rank} {standing.conf === "E" ? "במזרח" : "במערב"}
                 {move !== 0 && (
-                  <span className={`font-extrabold ${move > 0 ? "text-good" : "text-bad"}`}>
+                  <span className={`font-bold ${move > 0 ? "text-good" : "text-bad"}`}>
                     {" "}
                     {move > 0 ? "▲" : "▼"} מ־{standing.prevRank}
                   </span>
@@ -93,12 +88,11 @@ export default function FavoriteCard({ team, game, recent, standing, nextGame, d
       {game ? (
         <GameLink
           gameId={game.id}
-          selected={game.id === selectedId}
-          className="relative block px-3.5 pt-1.5 pb-3 active:bg-surface-2 lg:hover:bg-surface-2"
+          className="relative block px-3.5 pt-1.5 pb-3 hover:bg-surface active:bg-surface"
         >
           <div className="flex items-center gap-2 text-[15px] font-bold">
             <ResultBadge won={result.won} />
-            <span className="text-[17px] font-black tabular-nums">{result.score}</span>
+            <span className="text-[17px] font-extrabold tabular-nums">{result.score}</span>
             <span>{vs(result)}</span>
             <TeamLogo teamName={result.opponent} size="xs" className="!h-[22px] !w-[22px]" />
             <ChevronLeft className="ms-auto h-[18px] w-[18px] text-faint" />
@@ -134,7 +128,7 @@ export default function FavoriteCard({ team, game, recent, standing, nextGame, d
                 <span
                   key={g.id}
                   title={`${vs(r)} ${r.score}`}
-                  className={`grid h-6 w-6 place-items-center rounded-md text-[11.5px] font-extrabold ${
+                  className={`grid h-6 w-6 place-items-center rounded-md text-[11.5px] font-bold ${
                     r.won ? "bg-good/15 text-good" : "bg-bad/15 text-bad"
                   }`}
                 >

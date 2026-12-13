@@ -4,7 +4,6 @@ import GameLink from "./GameLink";
 import { nbaEnToHe, nbaShortHe } from "@/utils/consts";
 import { extractSeriesRecord, formatRecord, formatScore, getWinner } from "@/utils/gameUtils";
 import { getTags } from "@/utils/gameStory";
-import { matchupColors } from "@/utils/teamColors";
 import { formatShortDate } from "@/lib/dates";
 import WinProbStrip from "@/components/ui/WinProbStrip";
 
@@ -21,13 +20,13 @@ function TeamLine({ game, side, compact }) {
         size={compact ? "xs" : "sm"}
         className={compact ? "!h-[22px] !w-[22px]" : "!h-7 !w-7"}
       />
-      <span className={`${compact ? "text-[15px]" : "text-base"} ${won ? "font-extrabold" : "font-semibold"}`}>
+      <span className={`${compact ? "text-[15px]" : "text-base"} ${won ? "font-bold" : "font-normal"}`}>
         {nbaShortHe[team] || nbaEnToHe[team] || team}
       </span>
       {record && <span className="text-xs text-faint">{record}</span>}
       <span
-        className={`ms-auto font-black tabular-nums ${compact ? "text-lg" : "text-[23px]"} ${
-          won ? "text-win" : "text-faint"
+        className={`ms-auto tabular-nums ${compact ? "text-lg" : "text-[23px]"} ${
+          won ? "font-extrabold text-win" : "font-medium text-faint"
         }`}
       >
         {formatScore(score)}
@@ -51,7 +50,7 @@ function TopPlayer({ team, player }) {
   const extra = [player.reb >= 8 && `${player.reb} ריב׳`, player.ast >= 7 && `${player.ast} אס׳`].filter(Boolean);
   return (
     <span className="inline-flex items-center gap-1.5">
-      <TeamLogo teamName={team} size="xs" className="!h-4 !w-4" />
+      <TeamLogo teamName={team} size="xs" className="!h-[15px] !w-[15px]" />
       <b dir="ltr" className="font-bold text-ink">
         {name}
       </b>
@@ -78,24 +77,16 @@ export function GameCard({ game, showDate = false, selected = false }) {
     top.away?.[0] && { team: game.away_team, player: top.away[0] },
     top.home?.[0] && { team: game.home_team, player: top.home[0] },
   ].filter(Boolean);
-  const colors = matchupColors(game.away_team, game.home_team);
 
   return (
     <GameLink
       gameId={game.id}
       selected={selected}
-      className={`relative mb-2.5 block overflow-hidden rounded-2xl border bg-surface px-3.5 pt-2.5 pb-3 active:bg-surface-2 lg:hover:bg-surface-2 ${
-        selected ? "lg:border-brand" : ""
-      }`}
-      style={{
-        "--ca": colors.away,
-        "--ch": colors.home,
-      }}
+      className="block rounded-[10px] border px-3.5 pt-2.5 pb-3 hover:bg-surface active:bg-surface"
     >
-      <span className="absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(90deg,var(--ca),var(--ch))]" />
-      <div className="flex min-h-6 items-center gap-1.5 text-xs text-subtle">
+      <div className="flex min-h-[22px] items-center gap-2.5 text-xs text-subtle">
         {tags.map((tag) => (
-          <span key={tag.key + tag.label} className={`tag tag-${tag.key}`}>
+          <span key={tag.key + tag.label} className="tag">
             {tag.label}
           </span>
         ))}
@@ -103,7 +94,7 @@ export function GameCard({ game, showDate = false, selected = false }) {
       </div>
       <Teams game={game} />
       <WinProbStrip game={game} className="mt-1.5 mb-0.5" />
-      {game.one_liner && <p className="mt-1.5 text-sm leading-relaxed text-body">{game.one_liner}</p>}
+      {game.one_liner && <p className="mt-1.5 text-sm leading-[1.55] text-body">{game.one_liner}</p>}
       {players.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-subtle">
           {players.map((p) => (
@@ -121,9 +112,7 @@ export function GameRow({ game, showDate = false, selected = false }) {
     <GameLink
       gameId={game.id}
       selected={selected}
-      className={`grid min-h-[74px] grid-cols-[1fr_auto] items-center gap-x-3 rounded-[14px] border bg-surface px-3 py-2 active:bg-surface-2 lg:hover:bg-surface-2 ${
-        selected ? "lg:border-brand" : ""
-      }`}
+      className="grid min-h-[74px] grid-cols-[1fr_auto] items-center gap-x-3 rounded-[10px] border px-3 py-2 hover:bg-surface active:bg-surface"
     >
       <Teams game={game} compact />
       <div className="flex min-w-14 flex-col items-center justify-center gap-1 self-stretch border-s ps-3 text-xs text-subtle">

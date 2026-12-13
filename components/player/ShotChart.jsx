@@ -198,7 +198,7 @@ function ModeToggle({ mode, onModeChange, withQuality }) {
       type="button"
       aria-pressed={mode === value}
       onClick={() => onModeChange?.(value)}
-      className="h-11 rounded-lg px-2.5 text-[13px] font-bold text-subtle focus-visible:outline-3 focus-visible:outline-brand aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm"
+      className="h-11 rounded-lg px-2.5 text-[13px] font-bold text-subtle aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm"
     >
       {label}
     </button>
@@ -354,7 +354,7 @@ export default function ShotChart({ shots = [], zones, mode = "shots", onModeCha
   return (
     <div style={COURT_THEME}>
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2">
-        <div className="text-[26px] leading-none font-black tabular-nums">
+        <div className="text-[26px] leading-none font-bold tabular-nums">
           {fgm}/{fga} <small className="text-[13px] font-semibold text-subtle">מהשדה · {pct(fga ? fgm / fga : null)}</small>
         </div>
         {plotted.length > 0 && <ModeToggle mode={view} onModeChange={onModeChange} withQuality={Boolean(xfg)} />}

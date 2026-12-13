@@ -1,25 +1,23 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { ChevronRight, Share } from "lucide-react";
 import TeamLogo from "@/components/ui/TeamLogo";
 import { toast } from "@/components/ui/Toast";
+import TopBar from "@/components/shell/TopBar";
+import Footer from "@/components/Footer";
 import RecapBody from "./RecapBody";
 import BoxScore from "./BoxScore";
 import LineScore from "./LineScore";
-import GameFlow from "./GameFlow";
+import GameOverview, { TextToggle } from "./GameOverview";
 import { navState } from "@/lib/navState";
-import { keyTargetKind, siblingNavAllowed } from "@/lib/replay/keyboard";
-import { parseRecap } from "@/lib/recap";
-import { formatLongDate } from "@/lib/dates";
+import { getReadingMinutes, parseRecap } from "@/lib/recap";
+import { formatNightTitle } from "@/lib/dates";
 import { getBoxScore, getGameXfg } from "@/utils/api";
 import { buildPlayerIndex } from "./playerLinks";
 import { getTags } from "@/utils/gameStory";
 import { formatRecord, formatScore, getWinner, matchupText } from "@/utils/gameUtils";
-import { matchupColors } from "@/utils/teamColors";
 import { nbaEnToHe, nbaShortHe } from "@/utils/consts";
 
 const TABS = [
@@ -37,53 +35,40 @@ const ReplayView = dynamic(() => import("./replay/ReplayView"), {
 
 const shortName = (team) => nbaShortHe[team] || nbaEnToHe[team] || team;
 
-function HeroTeam({ team, record, reverse }) {
+// One side of the score header: logo and name, the record under the name.
+// Stacked under the logo on narrow phones.
+function HeroTeam({ team, record, end }) {
   return (
-    <div className={`flex min-w-0 items-center gap-2 ${reverse ? "flex-row-reverse text-left" : ""}`}>
-      <TeamLogo teamName={team} hebrewName={nbaEnToHe[team]} size="md" className="!h-10 !w-10 shrink-0 lg:!h-14 lg:!w-14" />
+    <div
+      className={`flex min-w-0 items-center gap-2.5 max-[520px]:flex-col max-[520px]:gap-1 max-[520px]:text-center ${
+        end ? "justify-end text-end max-[520px]:flex-col-reverse" : ""
+      }`}
+    >
+      {!end && <TeamLogo teamName={team} hebrewName={nbaEnToHe[team]} className="!h-11 !w-11 shrink-0" />}
       <div className="min-w-0">
-        <b className="block truncate text-[15px] font-extrabold lg:text-lg">{shortName(team)}</b>
-        {record && <small className="text-xs text-subtle">{record}</small>}
+        <b className="block truncate text-[17px] font-bold">{shortName(team)}</b>
+        {record && <small className="text-xs text-subtle tabular-nums">{record}</small>}
       </div>
+      {end && <TeamLogo teamName={team} hebrewName={nbaEnToHe[team]} className="!h-11 !w-11 shrink-0" />}
     </div>
   );
 }
 
+// Away score first (it sits on the away side), the loser's in grey
 function Score({ game, className = "" }) {
   const winner = getWinner(game);
   return (
-    <div className={`flex items-center gap-2 font-black tabular-nums ${className}`}>
+    <div className={`flex items-center gap-2 font-extrabold whitespace-nowrap tabular-nums ${className}`}>
       <span className={winner === "home" ? "text-faint" : ""}>{formatScore(game.away_score)}</span>
-      <i className="text-[0.45em] not-italic text-faint">–</i>
+      <span className="text-faint">:</span>
       <span className={winner === "away" ? "text-faint" : ""}>{formatScore(game.home_score)}</span>
     </div>
   );
 }
 
-function PagerLink({ game, label, align }) {
-  if (!game) return <span />;
-  return (
-    <Link
-      href={`/game/${game.id}`}
-      replace
-      className={`flex min-h-14 min-w-0 items-center gap-2 rounded-[14px] border bg-surface px-3 py-2 ${
-        align === "end" ? "flex-row-reverse text-left" : ""
-      }`}
-    >
-      <TeamLogo teamName={game.away_team} hebrewName={nbaEnToHe[game.away_team]} size="xs" className="shrink-0" />
-      <div className="min-w-0">
-        <small className="block text-[11.5px] text-subtle">{label}</small>
-        <b className="block truncate text-[13.5px]">
-          {matchupText(game, shortName)}
-        </b>
-      </div>
-    </Link>
-  );
-}
-
 // initialTab: "recap" or "box" (from ?tab=box, e.g. the player page's back
 // link). Never "replay", so a direct link can't open on a running replay.
-export default function GameView({ game, media, siblings, initialTab }) {
+export default function GameView({ game, media, initialTab }) {
   const router = useRouter();
   const recap = useMemo(() => parseRecap(game.content), [game.content]);
   // The series tag below already says "playoffs"
@@ -125,7 +110,9 @@ export default function GameView({ game, media, siblings, initialTab }) {
     };
   }, [game.espn_game_id]);
 
-  // Box score + quarter scores (one ESPN request, shared by both tabs)
+  // Box score + quarter scores (one ESPN request, shared by both tabs).
+  // `boxTry` re-runs it from the box score's "try again".
+  const [boxTry, setBoxTry] = useState(0);
   useEffect(() => {
     if (!game.espn_game_id) return;
     let cancelled = false;
@@ -135,7 +122,7 @@ export default function GameView({ game, media, siblings, initialTab }) {
     return () => {
       cancelled = true;
     };
-  }, [game.espn_game_id]);
+  }, [game.espn_game_id, boxTry]);
 
   // Compact score in the top bar once the hero scrolls away. Re-attached
   // whenever the hero node mounts (it is absent on the replay tab); the
@@ -187,43 +174,12 @@ export default function GameView({ game, media, siblings, initialTab }) {
     };
   }, [tab]);
 
-  // Desktop: ↑ / ↓ move through the list beside the recap. Never from form
-  // controls (select/range keep their native arrows), from inside the replay
-  // tab panel (its scrubber, team tabs and shortcuts own the keys) or for keys
-  // already handled elsewhere (lib/replay/keyboard.js).
-  useEffect(() => {
-    const onKey = (e) => {
-      if (!["ArrowUp", "ArrowDown"].includes(e.key)) return;
-      const allowed = siblingNavAllowed({
-        key: e.key,
-        altKey: e.altKey,
-        ctrlKey: e.ctrlKey,
-        metaKey: e.metaKey,
-        defaultPrevented: e.defaultPrevented,
-        targetKind: keyTargetKind(e.target),
-        insideReplay: Boolean(e.target?.closest?.("#game-tabpanel-replay")),
-        dialogOpen: Boolean(document.querySelector("[role=dialog]")),
-        desktop: window.matchMedia("(min-width: 1024px)").matches,
-      });
-      if (!allowed) return;
-      const index = siblings.findIndex((g) => g.id === game.id);
-      const next = siblings[index + (e.key === "ArrowDown" ? 1 : -1)];
-      if (!next) return;
-      e.preventDefault();
-      navState.cameFromList = true;
-      router.push(`/game/${next.id}`);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [game.id, siblings, router]);
-
   const goBack = () => {
     if (navState.cameFromList) router.back();
     else router.push(`/?date=${game.date}`);
   };
 
   const share = async () => {
-    // The canonical game URL (the desktop home page previews a game at "/")
     const url = `${window.location.origin}/game/${game.id}`;
     try {
       if (navigator.share) {
@@ -256,42 +212,33 @@ export default function GameView({ game, media, siblings, initialTab }) {
     document.getElementById(`tab-${next}`)?.focus();
   };
 
-  const index = siblings.findIndex((g) => g.id === game.id);
-  const { away: awayColor, home: homeColor } = matchupColors(game.away_team, game.home_team);
   const hasLines = summary.status === "ready" && summary.linescores?.length === 2;
+  const status = recap.series ? `סדרה ${recap.series}` : game.story?.periods > 4 ? "סיום בהארכה" : "סיום";
 
   return (
     <div className="min-h-dvh">
-      {/* Top bar */}
-      <div className="sticky top-0 z-30 border-b bg-[color-mix(in_srgb,var(--app-bg)_92%,transparent)] backdrop-blur-xl">
-        <div className="mx-auto grid h-[52px] max-w-[760px] grid-cols-[1fr_auto_1fr] items-center px-1">
-          <button onClick={goBack} className="flex h-11 items-center gap-0.5 justify-self-start px-2 text-[15px] font-bold text-brand-ink lg:invisible">
-            <ChevronRight className="h-5 w-5" />
-            משחקים
-          </button>
-          {replayMode ? (
-            // Game identity only — never the final result while replaying.
-            <div className="flex min-w-0 flex-col items-center leading-tight">
-              <div className="flex items-center gap-1.5 text-[13.5px] font-bold">
-                <TeamLogo teamName={game.away_team} hebrewName={nbaEnToHe[game.away_team]} alt="" size="xs" />
-                <span className="truncate">{matchupText({ ...game, home_score: null, away_score: null }, shortName)}</span>
-                <TeamLogo teamName={game.home_team} hebrewName={nbaEnToHe[game.home_team]} alt="" size="xs" />
-              </div>
-              <small className="text-[11px] text-subtle">{formatLongDate(game.date)}</small>
-            </div>
-          ) : (
-            <div className={`flex items-center gap-2 transition-opacity duration-200 ${heroVisible ? "opacity-0" : "opacity-100"}`} aria-hidden={heroVisible}>
-              <TeamLogo teamName={game.away_team} hebrewName={nbaEnToHe[game.away_team]} alt={nbaEnToHe[game.away_team]} size="xs" />
-              <Score game={game} className="text-[15px]" />
-              <TeamLogo teamName={game.home_team} hebrewName={nbaEnToHe[game.home_team]} alt={nbaEnToHe[game.home_team]} size="xs" />
-            </div>
-          )}
-          <button onClick={share} aria-label="שיתוף" className="grid h-11 w-11 place-items-center justify-self-end rounded-xl text-subtle">
-            <Share className="h-5 w-5" />
-          </button>
-        </div>
-        <div ref={progressRef} className="absolute bottom-[-1px] right-0 h-0.5 w-0 bg-brand" />
-      </div>
+      <TopBar hideOnScroll={false}>
+        {replayMode ? (
+          // Game identity only — never the final result while replaying.
+          <div className="flex min-w-0 items-center gap-1.5 text-[13.5px] font-bold">
+            <TeamLogo teamName={game.away_team} hebrewName={nbaEnToHe[game.away_team]} alt="" size="xs" />
+            <span className="truncate max-[400px]:hidden">{matchupText({ ...game, home_score: null, away_score: null }, shortName)}</span>
+            <TeamLogo teamName={game.home_team} hebrewName={nbaEnToHe[game.home_team]} alt="" size="xs" />
+          </div>
+        ) : (
+          <div
+            className={`flex items-center gap-2 text-[15px] font-bold transition-opacity duration-200 ${heroVisible ? "pointer-events-none opacity-0" : "opacity-100"}`}
+            aria-hidden={heroVisible}
+          >
+            <TeamLogo teamName={game.away_team} hebrewName={nbaEnToHe[game.away_team]} alt={nbaEnToHe[game.away_team]} size="xs" />
+            <span className="hidden min-[720px]:inline">{shortName(game.away_team)}</span>
+            <Score game={game} className="!font-bold" />
+            <span className="hidden min-[720px]:inline">{shortName(game.home_team)}</span>
+            <TeamLogo teamName={game.home_team} hebrewName={nbaEnToHe[game.home_team]} alt={nbaEnToHe[game.home_team]} size="xs" />
+          </div>
+        )}
+      </TopBar>
+      <div ref={progressRef} className="fixed top-[calc(52px+env(safe-area-inset-top))] right-0 z-30 h-0.5 w-0 bg-brand" />
 
       {/* Page heading, outside the hero so it survives the replay tab (which
           names the teams only — the result is not revealed while replaying). */}
@@ -299,49 +246,47 @@ export default function GameView({ game, media, siblings, initialTab }) {
         {matchupText(replayMode ? { ...game, home_score: null, away_score: null } : game, (team) => nbaEnToHe[team] || team)}
       </h1>
 
-      {/* Compact score header: one row, so the recap starts above the fold.
-          Not rendered on the replay tab: the running replay scoreboard replaces it. */}
-      {!replayMode && (
-        <div
-          ref={setHeroEl}
-          className="px-4 pt-1.5 pb-3"
-          style={{
-            background: `linear-gradient(105deg, color-mix(in srgb, ${awayColor} 22%, var(--app-bg)), var(--app-bg) 45%, var(--app-bg) 55%, color-mix(in srgb, ${homeColor} 22%, var(--app-bg)))`,
-          }}
-        >
-          <div className="mx-auto max-w-[696px]">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div className="mx-auto max-w-[1040px] px-4">
+        <button onClick={goBack} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-subtle hover:text-ink">
+          › כל המשחקים
+        </button>
+
+        {/* Score header. Not rendered on the replay tab: the running replay
+            scoreboard replaces it. */}
+        {!replayMode && (
+          <section ref={setHeroEl} className="pt-1.5 pb-1" aria-label="תוצאה">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5">
               <HeroTeam team={game.away_team} record={formatRecord(game.title, game.away_team)} />
-              <Score game={game} className="text-[32px] lg:text-[42px]" />
-              <HeroTeam team={game.home_team} record={formatRecord(game.title, game.home_team)} reverse />
+              <Score game={game} className="text-[34px] leading-none min-[521px]:text-[40px] lg:text-[52px]" />
+              <HeroTeam team={game.home_team} record={formatRecord(game.title, game.home_team)} end />
             </div>
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-[12.5px] text-subtle">
-              <span>{formatLongDate(game.date)}</span>
+            <div className="flex flex-wrap items-center justify-center gap-x-3.5 py-2 text-[13px] text-subtle">
+              <span>
+                {formatNightTitle(game.date)} · {status}
+              </span>
               {tags.map((tag) => (
-                <span key={tag.key + tag.label} className={`tag tag-${tag.key}`}>
+                <span key={tag.key + tag.label} className="tag !text-[13px]">
                   {tag.label}
                 </span>
               ))}
-              {recap.series && <span className="tag tag-playoffs">סדרה {recap.series}</span>}
               {hasLines && (
-                <button
-                  onClick={() => setShowLines(!showLines)}
-                  aria-expanded={showLines}
-                  className="h-7 rounded-full border px-2.5 text-xs text-subtle"
-                >
-                  לפי רבעים {showLines ? "▴" : "▾"}
-                </button>
+                <TextToggle open={showLines} onClick={() => setShowLines(!showLines)}>
+                  לפי רבעים
+                </TextToggle>
               )}
+              <button onClick={share} className="min-h-10 text-sm font-bold text-brand-ink hover:underline hover:underline-offset-4">
+                שיתוף
+              </button>
             </div>
             {hasLines && showLines && <LineScore game={game} linescores={summary.linescores} />}
-          </div>
-        </div>
-      )}
+          </section>
+        )}
+      </div>
 
       {/* Tabs */}
       <div ref={tabsAnchorRef} aria-hidden="true" />
-      <div className="sticky top-[52px] z-20 border-b bg-app">
-        <div className="mx-auto flex max-w-[696px]" role="tablist" aria-label="תוכן המשחק" onKeyDown={onTabsKeyDown}>
+      <div className="sticky top-[calc(52px+env(safe-area-inset-top))] z-20 border-b bg-app">
+        <div className="mx-auto flex max-w-[1040px] px-4" role="tablist" aria-label="תוכן המשחק" onKeyDown={onTabsKeyDown}>
           {TABS.map(([key, label]) => (
             <button
               key={key}
@@ -351,8 +296,8 @@ export default function GameView({ game, media, siblings, initialTab }) {
               aria-controls={key === "replay" ? "game-tabpanel-replay" : "game-tabpanel"}
               tabIndex={tab === key ? 0 : -1}
               onClick={() => switchTab(key)}
-              className={`-mb-px h-11 flex-1 border-b-2 text-[14.5px] font-bold ${
-                tab === key ? "border-brand text-ink" : "border-transparent text-subtle"
+              className={`-mb-px h-[46px] flex-1 border-b-2 text-[14.5px] hover:text-ink ${
+                tab === key ? "border-brand font-bold text-ink" : "border-transparent font-medium text-subtle"
               }`}
             >
               {label}
@@ -366,26 +311,34 @@ export default function GameView({ game, media, siblings, initialTab }) {
         role="tabpanel"
         aria-labelledby={tab === "box" ? "tab-box" : "tab-recap"}
         hidden={tab === "replay"}
-        className="mx-auto max-w-[680px] px-4 pt-4 pb-[calc(40px+env(safe-area-inset-bottom))]"
+        className={`mx-auto px-4 pb-[calc(40px+env(safe-area-inset-bottom))] ${tab === "box" ? "max-w-[680px] pt-4" : "max-w-[1040px]"}`}
       >
         {/* Explicit per-tab content. Kept in the DOM (empty, hidden) on the replay
             tab so every tab's aria-controls resolves; replay content lives only in
             #game-tabpanel-replay and can never render the final box score. */}
         {tab === "recap" && (
-          <>
-            {game.headline && <h2 className="text-[22px] leading-snug font-black lg:text-[26px]">{game.headline}</h2>}
-            {game.one_liner && <p className="mt-2 mb-5 text-[17px] leading-relaxed text-body">{game.one_liner}</p>}
-            <RecapBody game={game} recap={recap} media={media} xfg={xfg} players={playerIndex} />
-            <GameFlow game={game} />
-            {siblings.length > 1 && (
-              <nav className="mt-7 grid grid-cols-2 gap-2 lg:hidden" aria-label="משחקים נוספים מאותו יום">
-                <PagerLink game={siblings[index - 1]} label="› הקודם" />
-                <PagerLink game={siblings[index + 1]} label="הבא ‹" align="end" />
-              </nav>
-            )}
-          </>
+          <div className="lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10">
+            <GameOverview game={game} xfg={xfg} players={playerIndex} />
+            <article className="max-w-[680px]">
+              {game.headline && (
+                <h2 className="mt-[18px] mb-2 text-[clamp(23px,5.2vw,30px)] leading-tight font-bold text-balance">{game.headline}</h2>
+              )}
+              {game.one_liner && <p className="mb-1.5 text-[17px] leading-relaxed text-body">{game.one_liner}</p>}
+              <div className="mb-3.5 text-xs text-faint">{getReadingMinutes(game.content)} דק׳ קריאה</div>
+              <RecapBody game={game} recap={recap} media={media} />
+            </article>
+          </div>
         )}
-        {tab === "box" && <BoxScore game={game} summary={summary} />}
+        {tab === "box" && (
+          <BoxScore
+            game={game}
+            summary={summary}
+            onRetry={() => {
+              setSummary({ status: "loading" });
+              setBoxTry((n) => n + 1);
+            }}
+          />
+        )}
       </div>
 
       {/* Always present (empty until first opened) so aria-controls resolves */}
@@ -395,12 +348,13 @@ export default function GameView({ game, media, siblings, initialTab }) {
         aria-labelledby="tab-replay"
         hidden={tab !== "replay"}
         inert={tab !== "replay"}
-        // Wider than recap/stats (680px): the replay uses the pane, and picks
+        // Wider than recap/stats: the replay uses the pane, and picks
         // side-by-side team tables from its own measured width (lib/replay/layout.js).
         className="mx-auto max-w-[1100px] px-4 pt-4 pb-[calc(40px+env(safe-area-inset-bottom))]"
       >
         {replayMounted && <ReplayView key={game.id} game={game} active={tab === "replay"} onSelectTab={switchTab} />}
       </div>
+      {tab !== "replay" && <Footer />}
     </div>
   );
 }

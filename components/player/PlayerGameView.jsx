@@ -6,7 +6,9 @@ import { toast } from "@/components/ui/Toast";
 import { navState } from "@/lib/navState";
 import { getSeasonAverages } from "@/utils/api";
 import { getTeamColors } from "@/utils/teamColors";
-import PlayerHero, { PlayerBar } from "./PlayerHero";
+import PlayerHero, { PlayerBarIdentity } from "./PlayerHero";
+import TopBar from "@/components/shell/TopBar";
+import Footer from "@/components/Footer";
 import PlayerLine from "./PlayerLine";
 import PlayerStatGrid from "./PlayerStatGrid";
 import ShotChart from "./ShotChart";
@@ -26,7 +28,7 @@ const SECTIONS = [
   ["mins", "דקות ורבעים"],
 ];
 
-const BAR_HEIGHT = 56;
+const BAR_HEIGHT = 52;
 
 /**
  * Season averages before this game, fetched after mount (plan §6). Returns
@@ -61,7 +63,7 @@ export function useSeasonAverages(data) {
 function Section({ id, title, note, children }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-[120px]">
-      <h2 id={`${id}-title`} className="mt-[18px] mb-2.5 flex items-baseline justify-between gap-2 text-lg font-black">
+      <h2 id={`${id}-title`} className="mt-[18px] mb-2.5 flex items-baseline justify-between gap-2 text-lg font-bold">
         {title}
         {note && <small className="text-xs font-medium text-faint">{note}</small>}
       </h2>
@@ -70,7 +72,7 @@ function Section({ id, title, note, children }) {
   );
 }
 
-const panel = "rounded-[18px] border bg-surface p-3.5";
+const panel = "rounded-[10px] border p-3.5";
 
 /**
  * Player game page shell. Owns the selected shot and the map mode; loads the
@@ -131,6 +133,11 @@ export default function PlayerGameView({ data, gameId }) {
     if (mode === "zones") setSelectedShotId(null);
   };
   const selectedShot = shots.find((s) => s.playId === selectedShotId) || null;
+  // "ווריורס 116, קאבלירס 106": the game, winner first
+  const backLabel = [team, opponent]
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+    .map((t) => `${teamShortHe(t.name)} ${t.score ?? ""}`.trim())
+    .join(", ");
 
   const more = (
     <Section id="more" title="עוד מהמשחק">
@@ -140,11 +147,19 @@ export default function PlayerGameView({ data, gameId }) {
 
   return (
     <div className="min-h-dvh">
-      <PlayerBar player={player} team={team} line={line} solid={!heroVisible} onBack={goBack} onShare={share} />
+      <TopBar>
+        <PlayerBarIdentity player={player} team={team} line={line} show={!heroVisible} />
+      </TopBar>
 
-      <div className="mx-auto max-w-[1040px] lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-7 lg:px-6 lg:pt-3.5">
-        <div className="lg:sticky lg:top-[70px]">
-          <PlayerHero ref={setHeroEl} player={player} team={team} opponent={opponent} advanced={advanced} />
+      <div className="mx-auto max-w-[1040px] px-4 lg:px-6">
+        <button onClick={goBack} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-subtle hover:text-ink">
+          › {backLabel}
+        </button>
+      </div>
+
+      <div className="mx-auto max-w-[1040px] lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-7 lg:px-6">
+        <div className="lg:sticky lg:top-[64px]">
+          <PlayerHero ref={setHeroEl} player={player} team={team} opponent={opponent} advanced={advanced} onShare={share} />
           {!dnp && (
             <div className="px-4 lg:px-0">
               <PlayerLine line={line} season={season} />
@@ -156,10 +171,8 @@ export default function PlayerGameView({ data, gameId }) {
           {dnp ? (
             <div className="grid gap-[22px] px-4 pt-4 pb-[calc(40px+env(safe-area-inset-bottom))] lg:px-0 lg:pt-0">
               <div className={`${panel} text-center`}>
-                <p className="text-lg font-black">לא שיחק במשחק הזה</p>
-                <p className="mt-1 text-sm text-subtle">
-                  {teamShortHe(team.name)} {team.score ?? ""} – {opponent.score ?? ""} {teamShortHe(opponent.name)}
-                </p>
+                <p className="text-lg font-bold">לא שיחק במשחק הזה</p>
+                <p className="mt-1 text-sm text-subtle tabular-nums">{backLabel}</p>
               </div>
               {more}
             </div>
@@ -215,6 +228,7 @@ export default function PlayerGameView({ data, gameId }) {
           )}
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

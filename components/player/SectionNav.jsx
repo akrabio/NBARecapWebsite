@@ -39,7 +39,7 @@ export default function SectionNav({ sections }) {
   };
 
   return (
-    <nav aria-label="חלקי העמוד" className="sticky top-[calc(56px+env(safe-area-inset-top))] z-20 border-b bg-app px-4 py-1 lg:px-0">
+    <nav aria-label="חלקי העמוד" className="sticky top-[calc(52px+env(safe-area-inset-top))] z-20 border-b bg-app px-4 py-1 lg:px-0">
       <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
         {sections.map(([id, label]) => (
           <button
@@ -47,9 +47,9 @@ export default function SectionNav({ sections }) {
             type="button"
             aria-current={active === id ? "true" : undefined}
             onClick={() => go(id)}
-            className="group flex h-11 shrink-0 items-center rounded-full focus-visible:outline-3 focus-visible:outline-brand"
+            className="group flex h-11 shrink-0 items-center rounded-full"
           >
-            <span className="flex h-9 items-center rounded-full border bg-surface px-3.5 text-[13.5px] font-semibold text-subtle group-aria-[current=true]:border-ink group-aria-[current=true]:bg-ink group-aria-[current=true]:text-app">
+            <span className="flex h-9 items-center rounded-full border px-3.5 text-[13.5px] font-medium text-subtle group-hover:text-ink group-aria-[current=true]:border-ink group-aria-[current=true]:bg-ink group-aria-[current=true]:text-app">
               {label}
             </span>
           </button>
