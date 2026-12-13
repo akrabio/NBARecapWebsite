@@ -54,6 +54,10 @@ describe("playerXfg", () => {
     expect(binOf(0.4, 2)).toBe("poor"); // 0.8
     expect(binOf(0.5, 2)).toBe("ok"); // 1.0
     expect(binOf(0.58, 2)).toBe("good"); // 1.16
+    expect(binOf(0.37, 3)).toBe("good"); // 1.11
+    expect(binOf(0.36, 3)).toBe("ok"); // 1.08
+    expect(binOf(0.56, 2)).toBe("good"); // 1.12
+    expect(binOf(0.54, 2)).toBe("ok"); // 1.08
     expect(binOf(0.33, 3)).toBe("ok"); // 0.99
     expect(binOf(0.31, 3)).toBe("poor"); // 0.93
     expect(binOf(0.6, null)).toBe("good"); // unknown value counts as a two
