@@ -70,7 +70,7 @@ function StandingsTable({ standings, conf, favorite }) {
   );
 }
 
-// The "full standings" button (with the brand board's hatch) and the table
+// The "full standings" text button and the table
 export default function StandingsSheet({ standings, favorite }) {
   const [open, setOpen] = useState(false);
   const [conf, setConf] = useState(standings[favorite]?.conf || "E");
@@ -79,7 +79,7 @@ export default function StandingsSheet({ standings, favorite }) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="hatch mt-1.5 flex min-h-11 w-full items-center justify-center rounded-[10px] text-sm font-bold hover:underline hover:underline-offset-4"
+        className="mt-1.5 min-h-10 rounded-sm text-sm font-bold text-brand-ink hover:underline hover:underline-offset-4"
       >
         לטבלה המלאה ‹
       </button>

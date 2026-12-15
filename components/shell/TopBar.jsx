@@ -5,18 +5,6 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { useTeamPicker } from "@/components/games/TeamPicker";
 
-// The brand mark from the brand board: a red circle with a white ball.
-export function BrandMark({ className = "h-[26px] w-[26px]" }) {
-  return (
-    <span className={`grid shrink-0 place-items-center rounded-full bg-brand ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.6" className="h-[70%] w-[70%]">
-        <circle cx="12" cy="12" r="8.5" />
-        <path d="M3.5 12h17M12 3.5v17M6 6c2.6 2.6 2.6 9.4 0 12M18 6c-2.6 2.6-2.6 9.4 0 12" />
-      </svg>
-    </span>
-  );
-}
-
 // The same bar on every page (DESIGN.md §7): the logo (home) at the start,
 // search at the end, and an optional middle (the game page's compact score).
 // Slides away while scrolling down on phones and comes back on scroll up.
@@ -57,8 +45,7 @@ export default function TopBar({ children, onSearch, hideOnScroll = true }) {
       }`}
     >
       <div className="mx-auto flex h-[52px] max-w-[1040px] items-center gap-2 ps-4 pe-2">
-        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md text-[18px] font-bold">
-          <BrandMark />
+        <Link href="/" className="shrink-0 rounded-md text-[18px] font-extrabold">
           סיכומי NBA
         </Link>
         <div className="flex min-w-0 flex-1 justify-center">{children}</div>

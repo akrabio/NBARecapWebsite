@@ -20,7 +20,7 @@ function TeamLine({ game, side, compact }) {
         size={compact ? "xs" : "sm"}
         className={compact ? "!h-[22px] !w-[22px]" : "!h-7 !w-7"}
       />
-      <span className={`${compact ? "text-[15px]" : "text-base"} ${won ? "font-bold" : "font-normal"}`}>
+      <span className={`${compact ? "text-[15px]" : "text-base"} ${won ? "font-extrabold" : "font-medium"}`}>
         {nbaShortHe[team] || nbaEnToHe[team] || team}
       </span>
       {record && <span className="text-xs text-faint">{record}</span>}
@@ -82,7 +82,7 @@ export function GameCard({ game, showDate = false, selected = false }) {
     <GameLink
       gameId={game.id}
       selected={selected}
-      className="block rounded-[10px] border px-3.5 pt-2.5 pb-3 hover:bg-surface active:bg-surface"
+      className="block rounded-xl bg-surface px-3.5 pt-2.5 pb-3 hover:bg-surface-2 active:bg-surface-2"
     >
       <div className="flex min-h-[22px] items-center gap-2.5 text-xs text-subtle">
         {tags.map((tag) => (
@@ -112,7 +112,7 @@ export function GameRow({ game, showDate = false, selected = false }) {
     <GameLink
       gameId={game.id}
       selected={selected}
-      className="grid min-h-[74px] grid-cols-[1fr_auto] items-center gap-x-3 rounded-[10px] border px-3 py-2 hover:bg-surface active:bg-surface"
+      className="grid min-h-[74px] grid-cols-[1fr_auto] items-center gap-x-3 rounded-xl bg-surface px-3 py-2 hover:bg-surface-2 active:bg-surface-2"
     >
       <Teams game={game} compact />
       <div className="flex min-w-14 flex-col items-center justify-center gap-1 self-stretch border-s ps-3 text-xs text-subtle">

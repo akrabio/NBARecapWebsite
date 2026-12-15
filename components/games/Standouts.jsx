@@ -38,7 +38,7 @@ export default function Standouts({ items }) {
               </b>
               <p className="mt-0.5 text-[13.5px] leading-normal text-subtle tabular-nums">{s.line}</p>
             </div>
-            <span className="min-w-[54px] text-end text-[26px] leading-none font-bold text-brand-ink tabular-nums">
+            <span className="min-w-[54px] text-end text-[26px] leading-none font-extrabold tabular-nums">
               <bdi dir="ltr">{s.value}</bdi>
               <small className="mt-[3px] block text-[11px] font-medium text-subtle">{s.unit}</small>
             </span>

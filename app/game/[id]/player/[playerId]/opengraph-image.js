@@ -32,7 +32,7 @@ async function plainCard() {
         <div style={{ fontSize: 80, fontWeight: 800, color: OG.brand }}>{brand}</div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Open Sans", data: await loadFont(brand, 800), weight: 800 }] }
+    { ...size, fonts: [{ name: "Heebo", data: await loadFont(brand, 800), weight: 800 }] }
   );
 }
 
@@ -52,7 +52,7 @@ export default async function Image({ params }) {
 
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: "100%", height: "100%", background: OG.bg, fontFamily: "Open Sans" }}>
+      <div style={{ display: "flex", width: "100%", height: "100%", background: OG.bg, fontFamily: "Heebo" }}>
         {/* Left: the headshot, standing on the bottom edge */}
         <div style={{ display: "flex", width: 520, alignItems: "flex-end", justifyContent: "center" }}>
           {photo && <img alt="" src={photo} width={520} height={380} style={{ objectFit: "contain" }} />}
@@ -70,7 +70,6 @@ export default async function Image({ params }) {
         >
           <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 30, fontWeight: 800, color: OG.ink }}>
             {brand}
-            <div style={{ display: "flex", width: 34, height: 34, borderRadius: 999, background: OG.brand }} />
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
             <div style={{ fontSize: name.length > 18 ? 60 : 72, fontWeight: 800, color: OG.ink, lineHeight: 1.05, textAlign: "right" }}>
@@ -86,8 +85,8 @@ export default async function Image({ params }) {
     {
       ...size,
       fonts: [
-        { name: "Open Sans", data: bold, weight: 800 },
-        { name: "Open Sans", data: regular, weight: 400 },
+        { name: "Heebo", data: bold, weight: 800 },
+        { name: "Heebo", data: regular, weight: 400 },
       ],
       headers: ogCache(Boolean(data.final)),
     }

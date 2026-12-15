@@ -61,7 +61,7 @@ export default async function Image({ params }) {
           <div style={{ fontSize: 80, fontWeight: 800, color: BRAND }}>{brand}</div>
         </div>
       ),
-      { ...size, fonts: [{ name: "Open Sans", data: await loadFont(brand, 800), weight: 800 }] }
+      { ...size, fonts: [{ name: "Heebo", data: await loadFont(brand, 800), weight: 800 }] }
     );
   }
 
@@ -97,7 +97,7 @@ export default async function Image({ params }) {
           height: "100%",
           padding: "44px 56px",
           background: BG,
-          fontFamily: "Open Sans",
+          fontFamily: "Heebo",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 32, fontWeight: 800 }}>
@@ -134,7 +134,7 @@ export default async function Image({ params }) {
     ),
     {
       ...size,
-      fonts: [{ name: "Open Sans", data: font, weight: 800 }],
+      fonts: [{ name: "Heebo", data: font, weight: 800 }],
       // Shorter while the score is missing, in case it gets filled in.
       headers: ogCache(Boolean(winner)),
     }

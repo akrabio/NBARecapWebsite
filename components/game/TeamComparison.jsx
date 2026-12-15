@@ -24,7 +24,7 @@ export default function TeamComparison({ game, tables }) {
 
   return (
     <section aria-labelledby="team-comparison" className="mt-7 border-t">
-      <h2 id="team-comparison" className="dot-title mt-7 mb-2 text-[19px] font-bold">
+      <h2 id="team-comparison" className="mt-7 mb-2 text-[19px] font-extrabold">
         השוואת קבוצות
       </h2>
       <div className="mb-1 flex justify-between text-xs font-bold">

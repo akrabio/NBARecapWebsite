@@ -3,7 +3,7 @@
 /* Design tokens. Light by default, dark when the device prefers it, and either
    can be forced with <html data-theme="light|dark"> (see ThemeToggle). */
 @theme inline {
-  --font-sans: var(--font-open-sans), system-ui, sans-serif;
+  --font-sans: var(--font-heebo), system-ui, sans-serif;
   --color-app: var(--app-bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -15,32 +15,29 @@
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
   --color-on-brand: var(--on-brand);
-  --color-deep: var(--deep);
   --color-win: var(--win);
   --color-good: var(--good);
   --color-bad: var(--bad);
 }
 
-/* Brand board (DESIGN.md §3): near-black #1E1C1C, red #CA282D, deep red
-   #6E1F1C, white. In stats, green is better and red is worse. */
+/* Direction C (DESIGN.md §3): today's colours, cleaned up. One accent for
+   links and the active tab; in stats, green is better and red is worse. */
 :root {
-  --app-bg: #ffffff;
-  --surface: #f4f2f2;
-  --surface-2: #ebe7e7;
-  --line: #e4dfdf;
-  --ink: #1e1c1c;
-  --body: #353131;
-  --subtle: #6b6464;
-  --faint: #6f6868;
-  --brand: #ca282d;
-  --brand-ink: #b42227;
+  --app-bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef0f3;
+  --line: #e2e5ea;
+  --ink: #11141a;
+  --body: #2f3541;
+  --subtle: #555d6e;
+  --faint: #646b7c;
+  --brand: #c2410c; /* deep enough for white text (5.2:1) */
+  --brand-ink: #c2410c;
   --on-brand: #ffffff;
-  --deep: #6e1f1c;
-  --win: #1e1c1c;
-  --good: #1e7a46; /* better than expected / above average (5.3:1 on white) */
-  --bad: #b42227; /* worse (the brand's text red) */
-  --glow: rgb(202 40 45 / 0.1);
-  --scrim: rgba(20, 18, 18, 0.45);
+  --win: #11141a;
+  --good: #137a43; /* better than expected / above average (AA on surfaces) */
+  --bad: #c22b2b; /* worse */
+  --scrim: rgba(10, 12, 16, 0.45);
   color-scheme: light;
 }
 
@@ -51,44 +48,40 @@
     padding: 2px;
   }
   :root:not([data-theme="light"]) {
-  --app-bg: #161414;
-  --surface: #1e1c1c;
-  --surface-2: #282525;
-  --line: #2f2b2b;
-  --ink: #ffffff;
-  --body: #e6e1e1;
-  --subtle: #a39b9b;
-  --faint: #928a8a;
-  --brand: #ca282d;
-  --brand-ink: #ff5a5f;
-  --on-brand: #ffffff;
-  --deep: #6e1f1c;
-  --win: #ffffff;
-  --good: #4cc38a;
-  --bad: #ff5a5f;
-  --glow: rgb(202 40 45 / 0.32);
-  --scrim: rgba(0, 0, 0, 0.6);
-  color-scheme: dark;
+    --app-bg: #0b0d12;
+    --surface: #141821;
+    --surface-2: #1b202b;
+    --line: #232a37;
+    --ink: #eef1f6;
+    --body: #cfd5e0;
+    --subtle: #a3abbc;
+    --faint: #838b9d;
+    --brand: #ff7a1a;
+    --brand-ink: #ff7a1a;
+    --on-brand: #1a0b00;
+    --win: #ffffff;
+    --good: #4ccb85;
+    --bad: #ff6f6f;
+    --scrim: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --app-bg: #161414;
-  --surface: #1e1c1c;
-  --surface-2: #282525;
-  --line: #2f2b2b;
-  --ink: #ffffff;
-  --body: #e6e1e1;
-  --subtle: #a39b9b;
-  --faint: #928a8a;
-  --brand: #ca282d;
-  --brand-ink: #ff5a5f;
-  --on-brand: #ffffff;
-  --deep: #6e1f1c;
+  --app-bg: #0b0d12;
+  --surface: #141821;
+  --surface-2: #1b202b;
+  --line: #232a37;
+  --ink: #eef1f6;
+  --body: #cfd5e0;
+  --subtle: #a3abbc;
+  --faint: #838b9d;
+  --brand: #ff7a1a;
+  --brand-ink: #ff7a1a;
+  --on-brand: #1a0b00;
   --win: #ffffff;
-  --good: #4cc38a;
-  --bad: #ff5a5f;
-  --glow: rgb(202 40 45 / 0.32);
+  --good: #4ccb85;
+  --bad: #ff6f6f;
   --scrim: rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
@@ -114,27 +107,10 @@
 }
 
 @layer components {
-  /* "Why read this" tags on game cards: plain bold red text, not pills. */
+  /* "Why read this" tags on game cards: plain bold text, not pills. */
   .tag {
-    @apply inline-flex items-center text-[12px] font-bold whitespace-nowrap;
-    color: var(--brand-ink);
-  }
-
-  /* Section titles end in a small red dot (brand board) */
-  .dot-title::after {
-    content: "";
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    margin-inline-start: 6px;
-    border-radius: 50%;
-    background: var(--brand);
-    vertical-align: middle;
-  }
-
-  /* The diagonal hatch from the brand board, used once (full standings) */
-  .hatch {
-    background: repeating-linear-gradient(135deg, var(--surface) 0 6px, var(--surface-2) 6px 7px);
+    @apply inline-flex items-center text-[12px] font-extrabold whitespace-nowrap;
+    color: var(--ink);
   }
 
   .no-scrollbar { scrollbar-width: none; }
