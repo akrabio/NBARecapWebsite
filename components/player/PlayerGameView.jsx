@@ -200,7 +200,7 @@ export default function PlayerGameView({ data, gameId }) {
                       line={line}
                       leagueZones={data.league?.zones}
                     />
-                    <ShotQuality xfg={data.xfg} />
+                    <ShotQuality xfg={data.xfg} line={line} season={season} leagueFt={data.league.ft} />
                     <ShotDetail shot={selectedShot} xfg={selectedShot ? xfgById?.[selectedShot.playId] : null} />
                     {shots.length > 0 && <ShotList shots={shots} selectedId={selectedShotId} onSelect={selectShot} xfg={xfgById} />}
                   </div>

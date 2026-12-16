@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildPlayerGame } from "@/lib/player/build";
-import { BINS, binOf, playerXfg } from "@/lib/xfg/player";
+import { BINS, binOf, playerScoring, playerXfg } from "@/lib/xfg/player";
 import { scoreGame } from "@/lib/xfg/score";
 import model from "@/lib/xfg/model.json";
 
@@ -13,6 +13,30 @@ const load = (id) => JSON.parse(readFileSync(new URL(manifest.fixtures[id].file,
 const summary = load("401810062");
 const scored = scoreGame(summary, model);
 const shooters = [...new Set(scored.shots.map((s) => s.shooterId).filter(Boolean))];
+
+describe("playerScoring", () => {
+  const xfg = { fgPts: 20, xFgPts: 18.4 };
+  const line = { pts: 25, ftm: 5, fta: 6 };
+
+  it("compares total points with expected field goals and season-rate free throws", () => {
+    expect(playerScoring(xfg, line, 85, 0.78)).toEqual({ expected: 23.5, difference: 1.5 });
+  });
+
+  it("uses league FT% only when the season percentage is missing", () => {
+    expect(playerScoring(xfg, line, null, 0.78).expected).toBeCloseTo(23.08);
+    expect(playerScoring(xfg, line, 0, 0.78).expected).toBe(18.4);
+  });
+
+  it("does not infer zero attempts from a missing box score entry", () => {
+    expect(playerScoring(xfg, { ...line, ftm: null, fta: null }, 85, 0.78)).toBeNull();
+  });
+
+  it("keeps unlocated makes neutral and needs no season history without attempts", () => {
+    const result = playerScoring(xfg, { pts: 23, ftm: 0, fta: 0 }, undefined, 0.78);
+    expect(result.expected).toBeCloseTo(21.4);
+    expect(result.difference).toBeCloseTo(1.6);
+  });
+});
 
 describe("playerXfg", () => {
   it("covers every located shot, and the bins add up to the listed shots", () => {
