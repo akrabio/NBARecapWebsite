@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight, Share } from "lucide-react";
+import { Share } from "lucide-react";
 import TeamLogo from "@/components/ui/TeamLogo";
 import Avatar, { catchEarlyError, initials } from "./Avatar";
 import { HERO_HEADSHOT_WIDTH, headshotSrc } from "./headshotSrc";
@@ -9,42 +9,24 @@ import { fmt1 } from "./format";
 import { teamShortHe } from "./teams";
 
 /**
- * Sticky top bar. Transparent over the hero; once the hero scrolls away
- * (`solid`) it turns opaque and shows the avatar, name and P-R-A. Always solid
- * on desktop, where the hero column stays in view.
+ * The player in the shared top bar's middle once the hero scrolls away:
+ * avatar, name and P-R-A. Always shown on desktop, where the hero column stays in view.
  */
-export function PlayerBar({ player, team, line, solid, onBack, onShare }) {
-  const iconBtn = `grid size-11 place-items-center rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-brand ${
-    solid ? "text-ink" : "bg-black/20 text-white lg:bg-transparent lg:text-ink"
-  }`;
+export function PlayerBarIdentity({ player, team, line, show }) {
   return (
     <div
-      className={`sticky top-0 z-30 pt-[env(safe-area-inset-top)] transition-[background-color,box-shadow] duration-200 motion-reduce:transition-none lg:bg-[color-mix(in_srgb,var(--app-bg)_90%,transparent)] lg:shadow-[0_1px_0_var(--line)] lg:backdrop-blur-xl ${
-        solid ? "bg-[color-mix(in_srgb,var(--app-bg)_90%,transparent)] shadow-[0_1px_0_var(--line)] backdrop-blur-xl" : ""
+      className={`flex min-w-0 items-center gap-2 transition-[opacity,transform] duration-200 motion-reduce:transition-none lg:translate-y-0 lg:opacity-100 ${
+        show ? "opacity-100" : "pointer-events-none translate-y-1.5 opacity-0"
       }`}
+      aria-hidden={!show}
     >
-      <div className="mx-auto flex h-14 max-w-[1040px] items-center gap-2 px-2">
-        <button type="button" onClick={onBack} aria-label="חזרה למשחק" className={iconBtn}>
-          <ChevronRight className="size-6" />
-        </button>
-        <div
-          className={`flex min-w-0 flex-1 items-center gap-2 transition-[opacity,transform] duration-200 motion-reduce:transition-none lg:translate-y-0 lg:opacity-100 ${
-            solid ? "opacity-100" : "translate-y-1.5 opacity-0"
-          }`}
-          aria-hidden={!solid}
-        >
-          <Avatar name={player.name} src={player.headshot} color={team.color} size={32} className="size-8 text-[11px]" />
-          <b className="truncate text-[15px]" dir="ltr">{player.name}</b>
-          {line && (
-            <span className="text-[13px] whitespace-nowrap text-subtle tabular-nums" dir="ltr">
-              {line.pts}–{line.reb}–{line.ast}
-            </span>
-          )}
-        </div>
-        <button type="button" onClick={onShare} aria-label="שיתוף" className={iconBtn}>
-          <Share className="size-5" />
-        </button>
-      </div>
+      <Avatar name={player.name} src={player.headshot} color={team.color} size={32} className="size-8 text-[11px]" />
+      <b className="truncate text-[15px] font-bold" dir="ltr">{player.name}</b>
+      {line && (
+        <span className="text-[13px] whitespace-nowrap text-subtle tabular-nums" dir="ltr">
+          {line.pts}–{line.reb}–{line.ast}
+        </span>
+      )}
     </div>
   );
 }
@@ -54,7 +36,7 @@ export function PlayerBar({ player, team, line, solid, onBack, onShare }) {
  * the headshot (eager, high priority, fixed aspect ratio so nothing shifts;
  * initials if it fails). `ref` goes on the header for the bar's observer.
  */
-export default function PlayerHero({ player, team, opponent, advanced, ref }) {
+export default function PlayerHero({ player, team, opponent, advanced, onShare, ref }) {
   const [failed, setFailed] = useState(false);
   const teamHe = teamShortHe(team.name);
   const rank = advanced?.gmscTeamRank;
@@ -66,7 +48,7 @@ export default function PlayerHero({ player, team, opponent, advanced, ref }) {
   return (
     <header
       ref={ref}
-      className="relative -mt-14 overflow-hidden px-4 pt-[calc(68px+env(safe-area-inset-top))] text-white lg:mt-0 lg:rounded-3xl lg:pt-5"
+      className="relative overflow-hidden px-4 pt-4 text-white lg:rounded-[10px] lg:pt-5"
       style={{
         background: `radial-gradient(120% 90% at 80% 100%, color-mix(in oklab, ${team.color} 70%, #fff 0%), color-mix(in oklab, ${team.color} 40%, #000) 75%)`,
       }}
@@ -79,11 +61,19 @@ export default function PlayerHero({ player, team, opponent, advanced, ref }) {
           {player.jersey}
         </span>
       )}
-      <div className="relative flex items-center gap-1.5 text-[13px] opacity-85">
+      <div className="relative flex items-center gap-1.5 text-[13px]">
         <TeamLogo teamName={team.name} hebrewName={teamHe} size="xs" className="!size-[18px]" />
-        <span>{meta}</span>
+        <span className="opacity-85">{meta}</span>
+        <button
+          type="button"
+          onClick={onShare}
+          className="ms-auto -my-2 flex h-10 items-center gap-1.5 rounded-full bg-black/20 px-3 text-[13px] font-bold hover:bg-black/30"
+        >
+          <Share className="size-4" aria-hidden="true" />
+          שיתוף
+        </button>
       </div>
-      <h1 id="player-name" className="relative mt-1.5 max-w-[75%] text-right text-[34px] leading-[1.05] font-black" dir="ltr">
+      <h1 id="player-name" className="relative mt-1.5 max-w-[75%] text-right text-[34px] leading-[1.05] font-extrabold" dir="ltr">
         {player.name}
       </h1>
       <div className="relative mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[12.5px] font-bold">

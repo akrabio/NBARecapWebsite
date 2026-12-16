@@ -46,7 +46,7 @@ function Score({ value, other, color }) {
   return (
     <span className="flex items-center gap-1">
       <i className="block h-2.5 w-[3px] rounded-full" style={{ background: color }} />
-      <span className={value > other ? "font-extrabold text-ink" : "text-subtle"}>{value}</span>
+      <span className={value > other ? "font-bold text-ink" : "text-faint"}>{value}</span>
     </span>
   );
 }
@@ -81,8 +81,8 @@ export default function ScoreRail({ marks, colors }) {
       )}
       {placed.map(({ t, y, label, score: [away, home] }) => (
         <div key={t} className="absolute inset-x-0 flex -translate-y-1/2 flex-col items-center" style={{ top: y }}>
-          <span className="mb-0.5 rounded bg-app px-0.5 text-[10px] leading-none font-semibold text-faint">{label}</span>
-          <span className="grid gap-px rounded-lg border bg-surface px-1.5 py-1 text-[12px] leading-tight tabular-nums">
+          <span className="mb-0.5 rounded bg-app px-0.5 text-[10px] leading-none font-bold text-faint">{label}</span>
+          <span className="grid gap-px rounded-md bg-surface px-1.5 py-1 text-[12px] leading-tight tabular-nums">
             <Score value={away} other={home} color={colors.away} />
             <Score value={home} other={away} color={colors.home} />
           </span>

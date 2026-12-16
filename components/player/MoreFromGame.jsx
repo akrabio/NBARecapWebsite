@@ -26,7 +26,7 @@ export default function MoreFromGame({ gameId, others = [], team, opponent }) {
               href={`/game/${gameId}/player/${o.id}`}
               replace
               prefetch={false}
-              className="grid w-[116px] justify-items-center gap-1 rounded-2xl border bg-surface p-2.5 text-center transition-colors hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-brand"
+              className="grid w-[116px] justify-items-center gap-1 rounded-[10px] border p-2.5 text-center transition-colors hover:bg-surface"
             >
               <Avatar name={o.name} src={o.headshot} color={t.color} />
               <b className="line-clamp-2 text-[13px] leading-[1.2]" dir="ltr">{o.name}</b>

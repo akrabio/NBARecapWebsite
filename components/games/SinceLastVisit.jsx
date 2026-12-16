@@ -55,11 +55,11 @@ export default function SinceLastVisit({ date, games }) {
 
   return (
     <div className="border-t px-3.5 pt-2.5 pb-2">
-      <h4 className="mb-1 text-[12.5px] font-extrabold text-brand-ink">מאז הביקור האחרון שלך ({formatShortDate(since)})</h4>
+      <h4 className="mb-1 text-[12.5px] font-bold text-brand-ink">מאז הביקור האחרון שלך ({formatShortDate(since)})</h4>
       {missed.map((g) => (
         <GameLink key={g.id} gameId={g.id} className="flex min-h-11 items-center gap-2 text-sm">
           <span className="w-9 text-xs text-faint">{formatShortDate(g.date)}</span>
-          <span className={`rounded px-1.5 text-[11px] font-extrabold ${g.won ? "bg-good/15 text-good" : "bg-bad/15 text-bad"}`}>
+          <span className={`rounded px-1.5 text-[11px] font-bold ${g.won ? "bg-good/15 text-good" : "bg-bad/15 text-bad"}`}>
             {g.won ? "נ׳" : "ה׳"}
           </span>
           <TeamLogo teamName={g.opponent} size="xs" className="!h-5 !w-5" />

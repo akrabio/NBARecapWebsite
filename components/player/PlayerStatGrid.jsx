@@ -53,7 +53,7 @@ export default function PlayerStatGrid({ line, season }) {
   const asPct = (r) => (isNum(r) ? r * 100 : null);
 
   return (
-    <div className="grid grid-cols-3 gap-px overflow-hidden rounded-[14px] border bg-line">
+    <div className="grid grid-cols-3 gap-px overflow-hidden rounded-[10px] border bg-line">
       <Cell value={`${show(line.fgm)}/${show(line.fga)}`} label={`שדה · ${pct(fg)}`}>
         <SeasonNote view={view} game={asPct(fg)} avg={avg.fgPct} format={pctText} />
       </Cell>

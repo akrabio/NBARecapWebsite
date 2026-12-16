@@ -52,10 +52,10 @@ export default function PlayerLine({ line, season }) {
 
   return (
     <div className="relative -mt-9">
-      <div className="grid grid-cols-3 rounded-[18px] border bg-surface text-ink shadow-[0_6px_24px_rgba(0,0,0,0.1)]">
+      <div className="grid grid-cols-3 rounded-[10px] border bg-app text-ink">
         {ITEMS.map(([key, label], i) => (
           <div key={key} className={`grid justify-items-center px-1 py-3 leading-[1.1] ${i ? "border-s" : ""}`}>
-            <b className="text-[30px] font-black tabular-nums">{line[key] ?? "—"}</b>
+            <b className="text-[30px] font-extrabold tabular-nums">{line[key] ?? "—"}</b>
             <small className="mt-[3px] text-xs text-subtle">{label}</small>
             {view === "loading" && <span className="mt-[3px] h-[14px] w-16 rounded animate-shimmer" aria-hidden="true" />}
             {view === "show" && (

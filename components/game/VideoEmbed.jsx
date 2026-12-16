@@ -8,7 +8,7 @@ import { parseDateKey } from "@/lib/dates";
 // Highlights video inline in the recap. The video id is looked up on the
 // server; YouTube's player only loads when tapped. Without a video, a link
 // to search the channel.
-export default function VideoEmbed({ game, videoId, colors }) {
+export default function VideoEmbed({ game, videoId }) {
   const [playing, setPlaying] = useState(false);
 
   const query = `${game.away_team} vs ${game.home_team} highlights ${format(parseDateKey(game.date), "MMM dd yyyy")}`;
@@ -20,7 +20,7 @@ export default function VideoEmbed({ game, videoId, colors }) {
         href={searchUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="mb-6 flex items-center gap-3 rounded-[14px] border bg-surface px-3.5 py-3 text-sm"
+        className="mb-6 flex items-center gap-3 rounded-[10px] border px-3.5 py-3 text-sm hover:bg-surface"
       >
         <Video className="h-5 w-5 shrink-0 text-[#ff0033]" />
         <span>
@@ -31,7 +31,7 @@ export default function VideoEmbed({ game, videoId, colors }) {
     );
   }
 
-  const frame = "relative -mx-4 mb-6 block aspect-video w-[calc(100%+2rem)] overflow-hidden bg-black lg:mx-0 lg:w-full lg:rounded-2xl";
+  const frame = "relative -mx-4 mb-6 block aspect-video w-[calc(100%+2rem)] overflow-hidden bg-black lg:mx-0 lg:w-full lg:rounded-[10px]";
 
   if (playing) {
     return (
@@ -52,7 +52,6 @@ export default function VideoEmbed({ game, videoId, colors }) {
       onClick={() => setPlaying(true)}
       aria-label="נגן תקציר וידאו"
       className={frame}
-      style={{ background: `radial-gradient(circle at 30% 40%, color-mix(in srgb, ${colors.away} 70%, #000), #000 75%)` }}
     >
       <img
         // maxresdefault is 1280×720 16:9; it 404s for some videos, so fall
@@ -66,7 +65,7 @@ export default function VideoEmbed({ game, videoId, colors }) {
         className="absolute inset-0 h-full w-full object-cover opacity-80"
         loading="lazy"
       />
-      <span className="absolute inset-0 m-auto grid h-[62px] w-[62px] place-items-center rounded-full bg-[#ff0033] shadow-[0_8px_30px_rgba(255,0,51,.35)]">
+      <span className="absolute inset-0 m-auto grid h-[62px] w-[62px] place-items-center rounded-full bg-[#ff0033]">
         <Play className="h-6 w-6 fill-white text-white" />
       </span>
       <span className="absolute inset-x-3 bottom-2.5 flex justify-between text-[13px] font-bold text-white [text-shadow:0_1px_6px_rgba(0,0,0,.6)]">

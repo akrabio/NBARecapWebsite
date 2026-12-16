@@ -4,20 +4,19 @@ import { Fragment, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import VideoEmbed from "./VideoEmbed";
-import ShotQualityCard from "./ShotQualityCard";
-import StatsSummary from "./StatsSummary";
 import ScoreRail from "./ScoreRail";
-import { getReadingMinutes, matchTablesToTeams } from "@/lib/recap";
-import { matchupColors } from "@/utils/teamColors";
+import TeamComparison from "./TeamComparison";
+import { matchTablesToTeams } from "@/lib/recap";
+import { FLOW_PALETTE } from "./GameOverview";
 import { railMarks } from "@/utils/scoreRail";
 
 const markdownComponents = {
   p: ({ children }) => <p className="mb-[18px] text-[17px] leading-[1.8] text-body">{children}</p>,
-  strong: ({ children }) => <strong className="font-extrabold text-ink">{children}</strong>,
-  h2: ({ children }) => <h2 className="mt-7 mb-2 text-lg font-extrabold">{children}</h2>,
-  h3: ({ children }) => <h3 className="mt-6 mb-2 text-base font-extrabold">{children}</h3>,
+  strong: ({ children }) => <strong className="font-bold text-ink">{children}</strong>,
+  h2: ({ children }) => <h2 className="mt-7 mb-2 text-lg font-bold">{children}</h2>,
+  h3: ({ children }) => <h3 className="mt-6 mb-2 text-base font-bold">{children}</h3>,
   table: ({ children }) => (
-    <div className="no-scrollbar my-6 overflow-x-auto rounded-xl border bg-surface" dir="ltr">
+    <div className="no-scrollbar my-6 overflow-x-auto rounded-[10px] border" dir="ltr">
       <table className="w-full text-sm tabular-nums">{children}</table>
     </div>
   ),
@@ -47,7 +46,7 @@ function imageSlots(paragraphCount, imageCount) {
 function GameImage({ image, rail }) {
   return (
     <figure className={`relative z-[1] my-6 bg-app ${rail ? "-ms-4 me-12 lg:ms-0" : "-mx-4 lg:mx-0"}`}>
-      <img src={image.url} alt={image.caption || ""} loading="lazy" className="aspect-video w-full bg-surface-2 object-cover lg:rounded-2xl" />
+      <img src={image.url} alt={image.caption || ""} loading="lazy" className="aspect-video w-full bg-surface-2 object-cover lg:rounded-[10px]" />
       {(image.caption || image.credit) && (
         <figcaption className="px-4 pt-1.5 text-xs text-faint lg:px-0">
           {image.caption}
@@ -59,8 +58,9 @@ function GameImage({ image, rail }) {
 }
 
 // `media` ({ photos, videoId }) comes from the server with the page, so the
-// photos and video are in place on first render.
-export default function RecapBody({ game, recap, media, xfg, players }) {
+// photos and video are in place on first render. The recap's team tables
+// become the team comparison at the end (the overview above has the players).
+export default function RecapBody({ game, recap, media }) {
   const images = media?.photos || [];
 
   const tables = matchTablesToTeams(game, recap.tables);
@@ -68,9 +68,6 @@ export default function RecapBody({ game, recap, media, xfg, players }) {
   let count = -1;
   const paragraphOf = recap.blocks.map((b) => (b.type === "text" ? ++count : -1));
   const slots = imageSlots(count + 1, images.length);
-  // Matched tables are shown once, as a summary, where the first table was
-  const summaryAt = tables ? recap.blocks.findIndex((b) => b.type === "table") : -1;
-  const colors = matchupColors(game.away_team, game.home_team);
   const marks = useMemo(
     () => {
       const textBlocks = recap.blocks.filter((b) => b.type === "text");
@@ -81,12 +78,12 @@ export default function RecapBody({ game, recap, media, xfg, players }) {
   const rail = marks.length > 0;
 
   return (
-    <article className="relative [&>p:first-of-type]:text-lg [&>p:first-of-type]:font-medium [&>p:first-of-type]:text-ink">
-      <div className="mb-2.5 text-[12.5px] text-faint">{getReadingMinutes(game.content)} דק׳ קריאה</div>
+    <>
+    <div className="relative">
       {recap.blocks.map((block, i) => {
         if (block.type === "table") {
-          // Matched tables become one labeled summary; otherwise show them as-is.
-          if (tables) return i === summaryAt ? <StatsSummary key={i} game={game} tables={tables} xfg={xfg} players={players} /> : null;
+          // Matched tables become the comparison below; otherwise show them as-is.
+          if (tables) return null;
           const table = recap.tables[block.index];
           const markdown = [table.head, table.head.map(() => "---"), ...table.rows].map((r) => `| ${r.join(" | ")} |`).join("\n");
           return (
@@ -103,14 +100,14 @@ export default function RecapBody({ game, recap, media, xfg, players }) {
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={paragraphComponents(paragraph, rail)}>
               {block.text}
             </ReactMarkdown>
-            {paragraph === 0 && <VideoEmbed game={game} videoId={media?.videoId} colors={colors} />}
+            {paragraph === 0 && <VideoEmbed game={game} videoId={media?.videoId} />}
             {imageIndex >= 0 && images[imageIndex] && <GameImage image={images[imageIndex]} rail={rail} />}
           </Fragment>
         );
       })}
-      {/* Without a matched summary, the shot-quality card closes the recap on its own. */}
-      {!tables && <ShotQualityCard game={game} xfg={xfg} standalone />}
-      {rail && <ScoreRail marks={marks} colors={colors} />}
-    </article>
+      {rail && <ScoreRail marks={marks} colors={FLOW_PALETTE} />}
+    </div>
+    {tables && <TeamComparison game={game} tables={tables} />}
+    </>
   );
 }

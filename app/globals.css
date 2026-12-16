@@ -20,6 +20,8 @@
   --color-bad: var(--bad);
 }
 
+/* Direction C (DESIGN.md §3): today's colours, cleaned up. One accent for
+   links and the active tab; in stats, green is better and red is worse. */
 :root {
   --app-bg: #f5f6f8;
   --surface: #ffffff;
@@ -33,14 +35,9 @@
   --brand-ink: #c2410c;
   --on-brand: #ffffff;
   --win: #11141a;
-  --good: #137a43; /* wins and moving up (AA on surfaces) */
-  --bad: #c22b2b;
+  --good: #137a43; /* better than expected / above average (AA on surfaces) */
+  --bad: #c22b2b; /* worse */
   --scrim: rgba(10, 12, 16, 0.45);
-  --tag-brand-ink: #a8380a;
-  --tag-deni-ink: #c0262d;
-  --tag-close-ink: #1c6bb0;
-  --tag-upset-ink: #7440c4;
-  --tag-playoffs-ink: #8a5f00;
   color-scheme: light;
 }
 
@@ -66,11 +63,6 @@
     --good: #4ccb85;
     --bad: #ff6f6f;
     --scrim: rgba(0, 0, 0, 0.6);
-    --tag-brand-ink: #ff8a33;
-    --tag-deni-ink: #f0686c;
-    --tag-close-ink: #5aa9ef;
-    --tag-upset-ink: #b08cf0;
-    --tag-playoffs-ink: #e0a82a;
     color-scheme: dark;
   }
 }
@@ -91,11 +83,6 @@
   --good: #4ccb85;
   --bad: #ff6f6f;
   --scrim: rgba(0, 0, 0, 0.6);
-  --tag-brand-ink: #ff8a33;
-  --tag-deni-ink: #f0686c;
-  --tag-close-ink: #5aa9ef;
-  --tag-upset-ink: #b08cf0;
-  --tag-playoffs-ink: #e0a82a;
   color-scheme: dark;
 }
 
@@ -112,24 +99,19 @@
   button {
     cursor: pointer;
   }
+  /* One focus ring everywhere (DESIGN.md §8) */
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
-  /* "Why read this" tags on game cards. Text colors are per theme so they
-     keep AA contrast on their tinted backgrounds. */
+  /* "Why read this" tags on game cards: plain bold text, not pills. */
   .tag {
-    @apply inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap;
-    background: color-mix(in srgb, var(--tag, var(--brand)) 15%, transparent);
-    color: var(--tag-ink, var(--tag-brand-ink));
+    @apply inline-flex items-center text-[12px] font-extrabold whitespace-nowrap;
+    color: var(--ink);
   }
-  .tag-deni { --tag: #e03a3e; --tag-ink: var(--tag-deni-ink); }
-  .tag-close { --tag: #288ce6; --tag-ink: var(--tag-close-ink); }
-  .tag-upset { --tag: #965ae6; --tag-ink: var(--tag-upset-ink); }
-  .tag-playoffs { --tag: #e6aa14; --tag-ink: var(--tag-playoffs-ink); }
-  .tag-perf { --tag: #e6aa14; --tag-ink: var(--tag-playoffs-ink); }
-  .tag-comeback { --tag: #965ae6; --tag-ink: var(--tag-upset-ink); }
-  .tag-ot, .tag-seesaw { --tag: #288ce6; --tag-ink: var(--tag-close-ink); }
-  .tag-streak, .tag-blowout { --tag: var(--faint); --tag-ink: var(--subtle); }
 
   .no-scrollbar { scrollbar-width: none; }
 

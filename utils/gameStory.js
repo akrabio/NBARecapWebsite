@@ -3,6 +3,7 @@
 import { extractSeriesRecord, getWinner } from "./gameUtils";
 import { getMatchup, isPortlandGame, scoreGame } from "./gameScoring";
 import { nbaShortHe } from "./consts";
+import { namedCounts } from "./nightBrief";
 
 const MAX_TAGS = 2;
 
@@ -36,7 +37,7 @@ export function getGameFacts(game) {
   };
 }
 
-const isComeback = (f) => f.deficit >= 10 && f.winnerMinWp != null && f.winnerMinWp <= 0.15;
+export const isComeback = (f) => f.deficit >= 10 && f.winnerMinWp != null && f.winnerMinWp <= 0.15;
 
 // Up to two { key, label } tags, most interesting first. `omit` skips tags
 // the surrounding UI already shows (e.g. "playoffs" next to the series score).
@@ -84,9 +85,9 @@ export const orderByStory = (games) => [...games].sort((a, b) => storyScore(b) -
 
 const involves = (game, team) => Boolean(team) && (game.home_team === team || game.away_team === team);
 
-// "The night in 30 seconds": the lead item, three more headlines and a count
-// of the night. The favorite team's game is left out (it has its own card).
-// `show` is false when there's too little to say.
+// "The night in 30 seconds": the lead story and counts that name the games
+// (utils/nightBrief.js). The favorite team's game is left out of the lead (it
+// has its own card). `show` is false when there's too little to say.
 export function getNightSummary(games, { favorite = null } = {}) {
   const pool = orderByStory(games.filter((game) => !involves(game, favorite)));
 
@@ -100,19 +101,8 @@ export function getNightSummary(games, { favorite = null } = {}) {
     const game = pool.find((g) => g.headline);
     if (game) lead = { type: "headline", game };
   }
-  const stories = pool.filter((g) => g.headline && g !== lead?.game).slice(0, 3);
 
-  const facts = games.map(getGameFacts);
-  const count = (test) => facts.filter(test).length;
-  const counts = {
-    games: games.length,
-    overtimes: count((f) => f.overtimes > 0),
-    comebacks: count(isComeback),
-    close: count((f) => f.margin != null && f.margin <= 5),
-    blowouts: count((f) => f.margin >= 20),
-  };
-
-  return { show: games.length >= 2 && Boolean(lead || stories.length), lead, stories, counts };
+  return { show: games.length >= 2 && Boolean(lead), lead, counts: namedCounts(games) };
 }
 
 const PERIOD_NAMES = ["", "ברבע הראשון", "ברבע השני", "ברבע השלישי", "ברבע הרביעי", "בהארכה", "בהארכה השנייה", "בהארכה השלישית"];

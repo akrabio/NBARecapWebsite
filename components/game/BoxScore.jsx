@@ -81,13 +81,13 @@ function PlayerPageHint() {
   };
   return (
     <div className="mb-2 flex items-center gap-2 ps-0.5 text-[13px] text-subtle">
-      <span className="rounded-md bg-brand px-1.5 py-px text-[11px] font-extrabold text-on-brand">חדש</span>
+      <span className="rounded-md bg-brand px-1.5 py-px text-[11px] font-bold text-on-brand">חדש</span>
       <span className="flex-1">הקישו על שחקן לעמוד השחקן במשחק</span>
       <button
         type="button"
         onClick={dismiss}
         aria-label="סגירת ההודעה"
-        className="grid size-11 shrink-0 place-items-center rounded-xl text-faint focus-visible:outline-3 focus-visible:outline-brand"
+        className="grid size-11 shrink-0 place-items-center rounded-xl text-faint"
       >
         <X className="size-4" />
       </button>
@@ -116,10 +116,11 @@ function preloadHeadshot(id, src) {
 }
 
 function Message({ children }) {
-  return <div className="rounded-xl border bg-surface p-6 text-center text-subtle">{children}</div>;
+  return <div className="rounded-[10px] border p-6 text-center text-subtle">{children}</div>;
 }
 
-export default function BoxScore({ game, summary }) {
+// `onRetry` reloads the box score after an ESPN failure.
+export default function BoxScore({ game, summary, onRetry }) {
   // Open on the winner's players (home if the score is missing)
   const [side, setSide] = useState(getWinner(game) === "away" ? "away" : "home");
   const [showAll, setShowAll] = useState(false);
@@ -135,7 +136,18 @@ export default function BoxScore({ game, summary }) {
     );
   }
   if (summary.status === "missing") return <Message>נתוני המשחק אינם זמינים</Message>;
-  if (summary.status === "error") return <Message>לא ניתן לטעון את נתוני המשחק כרגע</Message>;
+  if (summary.status === "error") {
+    return (
+      <Message>
+        לא ניתן לטעון את נתוני המשחק כרגע
+        {onRetry && (
+          <button onClick={onRetry} className="mx-auto mt-3 flex h-11 items-center rounded-full border px-5 font-bold text-ink hover:bg-surface">
+            נסו שוב
+          </button>
+        )}
+      </Message>
+    );
+  }
 
   const teams = splitTeams(summary.boxscore, game);
   const team = teams[side];
@@ -186,7 +198,7 @@ export default function BoxScore({ game, summary }) {
               onClick={() => {
                 navState.cameFromGame = true;
               }}
-              className="flex min-h-11 flex-col justify-center rounded-md py-1.5 focus-visible:outline-3 focus-visible:outline-brand"
+              className="flex min-h-11 flex-col justify-center rounded-md py-1.5"
             >
               {name}
             </Link>

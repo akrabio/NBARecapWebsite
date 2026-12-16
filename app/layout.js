@@ -6,6 +6,7 @@ import ThemeSync from "@/components/ThemeSync";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
+// The site font (DESIGN.md §4)
 const heebo = Heebo({
   variable: "--font-heebo",
   subsets: ["hebrew", "latin"],

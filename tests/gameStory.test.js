@@ -79,13 +79,16 @@ describe("getNightSummary", () => {
     plain("Detroit Pistons", "Brooklyn Nets"),
   ];
 
-  it("leads with the top headline and lists three more", () => {
+  it("leads with the top headline and names the games in the counts", () => {
     const withHeadline = { ...bullsOt, headline: "הבולס ניצחו בהארכה" };
     const s = getNightSummary([withHeadline, ...night.slice(1)]);
     expect(s.show).toBe(true);
     expect(s.lead).toEqual({ type: "headline", game: withHeadline });
-    expect(s.stories.map((g) => g.headline)).toEqual(["פיין קלע 8 מ־8 לשלוש", "יוטה ניצחה"]);
-    expect(s.counts).toEqual({ games: 4, overtimes: 1, comebacks: 2, close: 0, blowouts: 0 }); // the 76ers were down 14
+    // the 76ers were down 14
+    expect(s.counts.slice(0, 2)).toEqual([
+      { label: "2 מהפכים", teams: "בולס, 76'רס" },
+      { label: "הארכה", teams: "בולס" },
+    ]);
   });
 
   it("leads with a 50-point night, and leaves out the favorite team", () => {
@@ -94,13 +97,12 @@ describe("getNightSummary", () => {
     const big = { ...sixers, story, headline: "83 נקודות" };
     const s = getNightSummary([big, ...night.slice(2)], { favorite: "Utah Jazz" });
     expect(s.lead).toMatchObject({ type: "performance", game: big, player: { pts: 83, side: "home" } });
-    expect(s.stories).toEqual([]); // the Jazz game is the favorite's
   });
 
   it("stays hidden on small nights or with nothing to say", () => {
     expect(getNightSummary(night.slice(0, 1)).show).toBe(false);
     expect(getNightSummary(night.slice(0, 2)).show).toBe(true);
-    expect(getNightSummary([bullsOt, plain("Utah Jazz", "Charlotte Hornets"), plain("Detroit Pistons", "Brooklyn Nets")]).show).toBe(false);
+    expect(getNightSummary([{ ...bullsOt, headline: null }, plain("Utah Jazz", "Charlotte Hornets")]).show).toBe(false);
   });
 });
 
