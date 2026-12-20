@@ -79,7 +79,7 @@ const panel = "rounded-[10px] border p-3.5";
  * season averages after the first render. `data` is the compact payload from
  * lib/player/build.js; `gameId` is the recap's id (for links).
  */
-export default function PlayerGameView({ data, gameId }) {
+export default function PlayerGameView({ data, gameId, impact = null }) {
   const router = useRouter();
   const { player, team, line, advanced, shots, zones, periods, stints, coverage, others } = data;
   const opponent = useMemo(() => ({ ...data.opponent, color: getTeamColors(data.opponent.name).primary }), [data.opponent]);
@@ -207,7 +207,7 @@ export default function PlayerGameView({ data, gameId }) {
                 </Section>
 
                 <Section id="adv" title="מדדים מתקדמים" note="הקו = ממוצע ליגה">
-                  <AdvancedGrid advanced={advanced} line={line} teamScore={team.score} league={data.league} />
+                  <AdvancedGrid impact={impact} advanced={advanced} line={line} teamScore={team.score} league={data.league} />
                 </Section>
 
                 <Section id="mins" title="דקות ורבעים" note={stints ? "+/- לכל קטע" : null}>

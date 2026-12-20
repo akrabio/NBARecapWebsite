@@ -1,3 +1,4 @@
+import React from "react";
 import { LEAGUE_AST_TO, LEAGUE_EFG, LEAGUE_TS, seasonLabel } from "@/lib/player/league";
 import { fmt1, pct } from "./format";
 
@@ -38,7 +39,7 @@ function Gauge({ label, value, refValue = null, max, shown, help }) {
  *   line?: { pts, ast, to }, teamScore?: number,
  *   league?: { ts, efg, usg, source, season } }} props (league: from getLeagueAverages)
  */
-export default function AdvancedGrid({ advanced, line, teamScore, league }) {
+export default function AdvancedGrid({ advanced, line, teamScore, league, impact = null }) {
   const leagueTs = isNum(league?.ts) ? league.ts : LEAGUE_TS;
   const leagueEfg = isNum(league?.efg) ? league.efg : LEAGUE_EFG;
   const leagueAstTo = isNum(league?.astTo) ? league.astTo : LEAGUE_AST_TO;
@@ -70,6 +71,7 @@ export default function AdvancedGrid({ advanced, line, teamScore, league }) {
           shown={fmt1(a.gmsc)}
           help={isNum(rank) ? `מקום ${rank} בקבוצה במשחק הזה` : "מדד תרומה כולל למשחק"}
         />
+        {impact}
         <Gauge
           label="אסיסט/איבוד"
           value={isNum(a.astTo) ? Math.min(a.astTo, 5) : null}

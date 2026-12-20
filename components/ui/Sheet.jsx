@@ -1,12 +1,14 @@
 "use client";
 
+import React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 
 // Bottom sheet on phones, centered dialog from lg up. Radix handles focus
 // trapping, Escape and scroll locking.
-export default function Sheet({ open, onOpenChange, title, children }) {
+export default function Sheet({ open, onOpenChange, title, children, trigger }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+      {trigger && <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>}
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-[80] bg-[var(--scrim)] animate-fade-in" />
         <DialogPrimitive.Content

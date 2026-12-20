@@ -1,3 +1,5 @@
+import { getGameImpact } from "@/lib/egi/server/read";
+import ImpactHighlights from "@/components/game/ImpactHighlights";
 import { notFound, redirect } from "next/navigation";
 import GameView from "@/components/game/GameView";
 import GameGone, { goneGameDate } from "@/components/game/GameGone";
@@ -46,12 +48,15 @@ export default async function GamePage({ params, searchParams }) {
   // Legacy ESPN-id links resolve to the canonical Mongo id URL.
   if (game.id !== id) redirect(`/game/${game.id}${initialTab ? `?tab=${initialTab}` : ""}`);
 
-  const [{ favorite }, media] = await Promise.all([readFavorite(), getGameMedia(game)]);
+  const [{ favorite }, media, impact] = await Promise.all([
+    readFavorite(), getGameMedia(game), getGameImpact(game),
+  ]);
 
   return (
     <NavigationProvider>
       <TeamPickerProvider favorite={favorite}>
-        <GameView key={game.id} game={game} media={media} initialTab={initialTab} />
+        <GameView key={game.id} game={game} media={media} initialTab={initialTab}
+          impactHighlights={impact && <ImpactHighlights rows={impact.rows} />} />
       </TeamPickerProvider>
     </NavigationProvider>
   );
