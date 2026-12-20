@@ -7,12 +7,12 @@ import TeamLogo from "@/components/ui/TeamLogo";
 import { toast } from "@/components/ui/Toast";
 import TopBar from "@/components/shell/TopBar";
 import Footer from "@/components/Footer";
-import RecapBody from "./RecapBody";
+import RecapArticle from "./RecapArticle";
 import BoxScore from "./BoxScore";
 import LineScore from "./LineScore";
 import GameOverview, { TextToggle } from "./GameOverview";
 import { navState } from "@/lib/navState";
-import { getReadingMinutes, parseRecap } from "@/lib/recap";
+import { parseRecap } from "@/lib/recap";
 import { formatNightTitle } from "@/lib/dates";
 import { getBoxScore, getGameXfg } from "@/utils/api";
 import { buildPlayerIndex } from "./playerLinks";
@@ -68,7 +68,7 @@ function Score({ game, className = "" }) {
 
 // initialTab: "recap" or "box" (from ?tab=box, e.g. the player page's back
 // link). Never "replay", so a direct link can't open on a running replay.
-export default function GameView({ game, media, initialTab }) {
+export default function GameView({ game, media, initialTab, impactHighlights }) {
   const router = useRouter();
   const recap = useMemo(() => parseRecap(game.content), [game.content]);
   // The series tag below already says "playoffs"
@@ -319,14 +319,7 @@ export default function GameView({ game, media, initialTab }) {
         {tab === "recap" && (
           <div className="lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-10">
             <GameOverview game={game} xfg={xfg} players={playerIndex} />
-            <article className="max-w-[680px]">
-              {game.headline && (
-                <h2 className="mt-[18px] mb-2 text-[clamp(23px,5.2vw,30px)] leading-tight font-bold text-balance">{game.headline}</h2>
-              )}
-              {game.one_liner && <p className="mb-1.5 text-[17px] leading-relaxed text-body">{game.one_liner}</p>}
-              <div className="mb-3.5 text-xs text-faint">{getReadingMinutes(game.content)} דק׳ קריאה</div>
-              <RecapBody game={game} recap={recap} media={media} />
-            </article>
+            <RecapArticle game={game} recap={recap} media={media} impactHighlights={impactHighlights} />
           </div>
         )}
         {tab === "box" && (

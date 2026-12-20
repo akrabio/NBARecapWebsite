@@ -1,3 +1,4 @@
+import { PlayerImpact } from "@/components/player/GameImpact";
 import { notFound, redirect } from "next/navigation";
 import PlayerGameView from "@/components/player/PlayerGameView";
 import GameGone, { goneGameDate } from "@/components/game/GameGone";
@@ -85,7 +86,10 @@ export default async function PlayerGamePage({ params }) {
     <NavigationProvider>
       <TeamPickerProvider favorite={null}>
         {data?.final ? (
-          <PlayerGameView key={playerId} data={{ ...data, league }} gameId={game.id} />
+          <PlayerGameView key={playerId} data={{ ...data, league }} gameId={game.id}
+            impact={process.env.EGI_DISPLAY === "1" && data.line?.min > 0 && !data.player.didNotPlay
+              ? <PlayerImpact key={game.id + playerId} gameId={game.id} playerId={playerId} />
+              : null} />
         ) : (
           // Not in this game's box score (or, rarely, the game isn't over)
           <PlayerMissing game={game} />

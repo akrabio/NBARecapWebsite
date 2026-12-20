@@ -52,3 +52,12 @@ mockups
 __pycache__/
 
 docs
+
+# Local EGI research, evaluation and development-only preview
+/ml/egi/
+/scripts/egi/
+/tests/egi-*.test.js
+/app/egi-preview/
+/components/player/ImpactPreview.jsx
+/components/player/impact-example.json
+/components/player/impactExample.js
