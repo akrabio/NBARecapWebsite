@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { getMongoClient, DB_NAME, COLLECTIONS } from "../lib/mongodb.js";
-import { emptyCounts, reconcileNight, supportedDay, warmPrivateGames } from "../lib/egi/server/warm.js";
+import { emptyCounts, reconcileNight, runFailed, supportedDay, warmPrivateGames } from "../lib/egi/server/warm.js";
 
 const journal = new URL("../ml/data/egi/nightly.json", import.meta.url);
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -142,8 +142,7 @@ async function main() {
     for (const day of work) {
       const result = await processDay(recaps, day, day === date ? expected : state.pending[day], options);
       results.push(result);
-      if (result.failed || result.unmatched) process.exitCode = 1;
-      else if (persist && !result.notFinal) {
+      if (persist && !result.failed && !result.unmatched && !result.notFinal) {
         delete state.pending[day];
         saveJournal(state);
       }
@@ -152,6 +151,7 @@ async function main() {
     await client.close();
   }
   const [night, ...refresh] = results;
+  if (runFailed(night, refresh)) process.exitCode = 1;
   console.log(JSON.stringify({ ...night, flag, ok: !process.exitCode, refresh }));
 }
 
